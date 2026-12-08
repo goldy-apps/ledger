@@ -1,0 +1,18 @@
+/* Mobile layout, native iOS inputs and reviewed imports. */
+.grid > *, .datebar > *, .inline > *, .projects > * {min-width:0;max-width:100%}
+input,select,textarea{box-sizing:border-box;max-width:100%;min-inline-size:0}
+input[type=date],input[type=time]{display:block;appearance:none;-webkit-appearance:none;min-width:0;width:100%;height:46px;line-height:1.3;padding:8px 7px;text-align:center}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{min-width:0;text-align:center;margin:0}
+input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit{padding:0}
+.datebar input{width:0;flex:1 1 0}
+#end{height:46px;display:flex;align-items:center;justify-content:center;border:1px solid #ded8ca;border-radius:10px;background:#f8f7f4;font-size:16px;font-weight:650;padding:8px 4px;white-space:nowrap}
+.projects{grid-template-columns:repeat(3,minmax(0,1fr))}.projects button,.choices button{white-space:normal;overflow-wrap:anywhere;padding:9px 3px;min-height:42px}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}header{padding-top:calc(20px + env(safe-area-inset-top,0px))}dialog{max-width:calc(100vw - 20px);margin:auto;max-height:85dvh;overscroll-behavior:contain}dialog .grid{gap:8px}pre{overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%}
+.ledger-option{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}.ledger-option button{min-width:0;overflow-wrap:anywhere;padding:8px 4px;font-size:13px}.ledger-option.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.crop-stage{position:relative;touch-action:none;width:100%;background:#282521;border-radius:8px;overflow:hidden}.crop-stage canvas{display:block;width:100%;height:auto}.crop-tools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.crop-tools button{flex:1;font-size:13px;min-width:70px}.scanrow .row button{font-size:12px}.scan-total{margin:12px 0}.account-status{overflow-wrap:anywhere}.account-form input{margin:5px 0}.account-form .choices{flex-wrap:wrap}.account-form .choices button{min-width:90px}
+@media(max-width:360px){input[type=date],input[type=time]{font-size:14px;padding:5px 2px}.projects button{font-size:12px}.grid{gap:8px}}
+
+/* Keep the currency marker outside the editable numeric field. */
+.money-input{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+.money-input>input{min-width:0;width:100%}
+.money-symbol{font-size:14px;font-weight:650;color:var(--dark);white-space:nowrap;font-variant-numeric:tabular-nums}
