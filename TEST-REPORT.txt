@@ -1,0 +1,10 @@
+Goldy Ledger 20261208-2024
+Previous functional test results retained below (from the preceding build; not a new full regression run):
+PASS Node.js syntax checks (index inline script and photo.js).
+PASS Node.js text parser: D/M/YYYY and ISO date headings, 60 minutes, start/end range (45 minutes), 47.5% rate; payslip gross 750, PAYG -74, employer super 90 with trailing YTD values.
+PASS Chromium 390x844 isolated page with mocked localStorage: manual job at 47.5%, simulated reopening, multi-date batch import, duplicate prevention, custom period 2026-12-01 to 2026-12-15, payslip text import and 676 net, payroll save and simulated reopen, statistics/settings navigation. No page JS errors in tested path.
+BLOCKED: browser environment blocked navigation to intercepted HTTPS origin (ERR_BLOCKED_BY_ADMINISTRATOR); actual origin persistence and service worker not verified. Tests use mocked localStorage and simulated reload. No actual image OCR / iPhone camera tests; text fixtures only. No cloud login/sync, no deployed Pages test.
+No repository writes, no service purchases. No personal payslip images or data embedded in code.
+
+Current build changes: version label, cache namespace, README, development rules only.
+PASS Current build: version consistency across label/cache/docs; original localStorage key retained; Node syntax checks for inline scripts, photo.js and sw.js. No new browser or device regression test.
