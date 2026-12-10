@@ -36,3 +36,7 @@
 - 当前版本：`20261208-2024`（澳大利亚当地时间，Australia/Hobart）。
 - 后续开发遵循 `DEVELOPMENT-RULES.md`，版本统一使用 `YYYYMMDD-HHmm`。
 - 本轮仅增加开发规则本、统一版本显示及 PWA 缓存版本，未改动业务功能。
+
+
+## 20261211-0833
+See DEVELOPMENT-RULES.md and UPDATE-NOTES.md for the scope and verification limits. Earlier descriptions of 35-minute buttons and absence of account code are historical, not current product behavior.
