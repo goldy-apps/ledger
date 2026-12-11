@@ -1,3 +1,8 @@
+Goldy Ledger 20261211-2009 — 透明图标专项
+
+通过：四个新 PNG 均有 alpha、四角透明，尺寸 144/180/192/512；manifest 与 Service Worker 引用有效，HTML 中仅替换资源引用和版本号。未实测 iPhone 桌面合成效果。
+
+历史报告：
 Goldy Ledger 20261211-2003 — 图标专项验收
 
 通过：PNG 尺寸和透明标题图、安装清单和缓存资源引用、入口脚本与业务脚本不变、Service Worker 语法。
