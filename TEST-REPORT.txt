@@ -36,3 +36,11 @@ PASS: isolated Chromium at 320/390/430px using simulated host state and persiste
 BLOCKED: git access to GitHub fails DNS in this container. Complete repository merge, real-device, production PWA and cloud/account tests not executed. No repo writes or deployments. No changes to data schema, payroll, OCR or account backend.
 
 发布记录：已按基准合并；按用户指示未补做功能、实机及云同步验收。
+
+
+Goldy Ledger 20261211-1519 — author-approved direct release; no additional functional acceptance.
+PASS: Latest main 99b0a1efdbb404fd285a1639ca98c2a0f236932b verified twice; full rulebook, README, prior test and update records read. Local baseline JS, CSS and rulebook Git blob SHA match remote. Three time-picker patch anchors verified unique in remote ledger-update.js.
+PASS: node --check ledger-next.js; Python apply_update.py compilation.
+PASS: isolated Chromium at 320, 390, 430px with simulated host state and persistence: outside section titles; exact five-button order, dimensions, signed result, shared time controls; draft fields retained on kind switch; timed expense saved with original and actual amounts, start time and duration; legacy instantaneous expense retained without fabricated duration; state validation, mixed raw details, period aggregation by type and currency, drilldown, edit/delete and language switch.
+PASS: merged against exact 1432 baseline; combined JavaScript syntax checks passed.
+UNVERIFIED: actual time wheel interaction, real iPhone, OCR, cloud synchronization, full payroll/stats regression and PWA upgrade. Existing calculation and account backend unchanged. Apply script checks exact baseline hashes and merged syntax when run on complete checkout.
