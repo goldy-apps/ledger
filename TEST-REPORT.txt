@@ -14,3 +14,6 @@ Candidate 20261211-0833 — previous reports above are historical. See UPDATE-NO
 
 
 发布记录：用户确认本版本直接发布，不追加测试。增量已在锁定基准完整合并；之前的本地双屏宽检查覆盖日期、时间、提成记忆及历史读取编辑。没有验证真实注册、邮箱验证及跨设备同步，不视为通过。
+
+
+Release 20261211-1308: package assembled against the specified main revision. Further functional acceptance was expressly waived for this release. Full integration, real-device and account sync testing remain unverified. See UPDATE-NOTES.md.
