@@ -27,3 +27,12 @@ PASS: Isolated Chromium 320px, 390px, 430px: aligned five-column date/period row
 BLOCKED: git clone / full source download (DNS); navigation to test origin blocked (ERR_BLOCKED_BY_ADMINISTRATOR); isolated browser uses set_content and mock persistence. Full candidate merge, actual service worker upgrade, full-site language coverage, real account/cloud synchronization, physical phone, OCR and payroll regressions not verified. Existing cloud/account backend unmodified.
 
 发布记录：已按基准合并；按用户指示未补做完整功能、实机及云同步验收。
+
+
+Goldy Ledger 20261211-1432 — candidate, NOT deployed.
+PASS: latest main bc2d29a834343c844117233d997bad18e7822723; full current rules, README, test and update records read. Local ledger-next.js, ledger-next.css and reconstructed full baseline rulebook Git blob SHA match the locked remote files exactly.
+PASS: modified JS node --check; Python apply script compilation; rulebook patch generated against hash-verified baseline.
+PASS: isolated Chromium at 320/390/430px using simulated host state and persistence: six aligned fields on each raw row, separate plus/minus signs, green/red amounts, pencil and circled-minus icons, 96×28px mode buttons, selected mode filters history without data mutation, day/week/month/year grouping and drilldown, actual record edit/delete through icon buttons, recalculation, previous money row and formula, date navigation and language switch regression. Not a complete deployed site or actual phone test.
+BLOCKED: git access to GitHub fails DNS in this container. Complete repository merge, real-device, production PWA and cloud/account tests not executed. No repo writes or deployments. No changes to data schema, payroll, OCR or account backend.
+
+发布记录：已按基准合并；按用户指示未补做功能、实机及云同步验收。
