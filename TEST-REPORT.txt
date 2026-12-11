@@ -17,3 +17,13 @@ Candidate 20261211-0833 — previous reports above are historical. See UPDATE-NO
 
 
 Release 20261211-1308: package assembled against the specified main revision. Further functional acceptance was expressly waived for this release. Full integration, real-device and account sync testing remain unverified. See UPDATE-NOTES.md.
+
+
+Goldy Ledger 20261211-1413 — candidate, NOT deployed.
+PASS: Latest main SHA e0ee36b9e18139bbc0d786a4dbe14ec03ad40805 read from GitHub; 1308 ledger-next.js and ledger-next.css extracted from earlier package and verified byte-for-byte via Git blob SHA against main.
+PASS: Nine remote patch anchors verified unique (index 4, photo 1, account 1, rulebook 2, README 1). Full baseline rulebook reconstructed and Git blob SHA confirmed 527c839e2b974586b0e476ffbc2255c9e2e663b0.
+PASS: Node syntax check for changed ledger-next.js; Python compile check for apply_update.py; candidate rulebook generated from hash-verified baseline.
+PASS: Isolated Chromium 320px, 390px, 430px: aligned five-column date/period rows, no separate AUD label, correct distinct currency amounts, hourly raw records across different hours and immediate save, daily/weekly (Mon–Sun)/monthly/annual grouping, year-to-month and day-to-raw drilldown, original record edit and deletion recalculate totals, language change with mocked persistence and unchanged underlying records, Now retains selected period, previous five equal-height money boxes and calculation remain intact. These tests use mock host state and simulated storage, not a full app or real mobile device.
+BLOCKED: git clone / full source download (DNS); navigation to test origin blocked (ERR_BLOCKED_BY_ADMINISTRATOR); isolated browser uses set_content and mock persistence. Full candidate merge, actual service worker upgrade, full-site language coverage, real account/cloud synchronization, physical phone, OCR and payroll regressions not verified. Existing cloud/account backend unmodified.
+
+发布记录：已按基准合并；按用户指示未补做完整功能、实机及云同步验收。
