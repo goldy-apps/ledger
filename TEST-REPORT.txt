@@ -1,3 +1,9 @@
+Goldy Ledger 20261211-2003 — 图标专项验收
+
+通过：PNG 尺寸和透明标题图、安装清单和缓存资源引用、入口脚本与业务脚本不变、Service Worker 语法。
+范围：未改账目、保存、账号、同步或 OCR。本轮未在真机 iOS 重新安装验证桌面图标。
+
+历史报告：
 Goldy Ledger 20261208-2024
 Previous functional test results retained below (from the preceding build; not a new full regression run):
 PASS Node.js syntax checks (index inline script and photo.js).
