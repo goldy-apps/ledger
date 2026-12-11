@@ -29,3 +29,19 @@ header .gl-brand{flex:1;min-width:0}header .logo{flex:none}header .gl-brand h1{f
 
 /* Uniform custom dialog dismiss controls, and local bill touch zoom. */
 .gl-dialog-head,.gl-crop-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.gl-dialog-head h2{margin:0;flex:1;min-width:0}.gl-crop-head{justify-content:flex-end;margin-bottom:4px}dialog .gl-dialog-close,dialog [data-scan="close"]{color:#b65a50;background:transparent;border:0;box-shadow:none;border-radius:8px;min-width:34px;min-height:34px;width:34px;height:34px;padding:0;font-size:24px;line-height:1;flex:none;font-weight:500}#glDialog .gl-modal-actions,.crop-tools~.gl-modal-actions{grid-template-columns:1fr}#ledgerTimeDialog .ledger-time-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.gl-bill-scroll{touch-action:pan-y}.gl-bill-scroll.gl-zoomed{touch-action:none}.gl-bill-scroll img{max-width:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+
+/* Direct native choices; preserve the original visible date and currency geometry. */
+.gl-direct-select{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap}
+.gl-direct-select>select{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;max-width:none;opacity:0;margin:0;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none}
+.gl-direct-select:focus-within{outline:2px solid #d6b876;outline-offset:1px}
+.gl-date-select{height:32px;padding:5px 2px;background:#fff;border:1px solid var(--line,#ead9b0);border-radius:10px;color:#76521f;font-size:13px;font-variant-numeric:tabular-nums}
+.gl-money-main>.gl-currency{flex:none;height:22px;padding:0 2px;color:#736b5d}
+@media(max-width:360px){.gl-money-main>.gl-currency{padding:0 1px}}
+/* Keep editable controls at iOS's 16px focus threshold; don't disable page pinch zoom. */
+input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]),select,textarea,[contenteditable=true],[contenteditable=plaintext-only]{font-size:16px!important}
+/* Compact unfocused amount is a noninteractive text mirror, not a small-font input. */
+.gl-amount-field{position:relative;flex:1;min-width:0;height:32px;display:flex;align-items:center;justify-content:center}
+.gl-amount-field>#glAmount{position:absolute;inset:0;width:100%;height:32px;color:transparent;caret-color:transparent}
+.gl-amount-field>#glAmount:focus{color:inherit;caret-color:auto}
+.gl-amount-field>#glAmountDisplay{display:block;pointer-events:none;width:100%;padding:0 2px;text-align:center;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;line-height:1.25}
+.gl-amount-field:focus-within>#glAmountDisplay{visibility:hidden}
