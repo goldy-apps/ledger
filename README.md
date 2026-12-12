@@ -65,3 +65,6 @@
 
 ## 20261211-0833
 See DEVELOPMENT-RULES.md and UPDATE-NOTES.md for the scope and verification limits. Earlier descriptions of 35-minute buttons and absence of account code are historical, not current product behavior.
+
+## 20261213-0859｜三应用共用时间选择组件
+基准 main `0193d551c90ffacb44329c5fc2a071102052219b`。记账本首页时间组件执行通用定稿；保留原记录归属、汇总、工资、录入、编辑及账号同步。 本次未修改安装图标、账号或原存储键。已通过本地整站基本检查；真机和真实账号待验，按用户授权发布。

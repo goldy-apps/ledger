@@ -108,3 +108,7 @@ PASS: isolated Chromium 320/390/430px, simulated host/persistence: native select
 PASS: isolated 320/390/430px manual regression with real synthetic image file chooser, crop and crop-state retention, red X, touch pinch/pan, reset, scroll retention, original amount clear and saved amounts, duration, nested rows, date/weekday, amount geometry, English and editing. Existing crop fixture matches 1903 and is test-only.
 PASS: applied against exact 1903 baseline; merged JavaScript syntax checks passed.
 LIMIT: no additional functional tests on the merged application. Actual iPhone Safari/PWA keyboard and native picker, system focus zoom, full payroll/OCR/cloud account/PWA not verified. Native OS picker may have its own completion action. No blanket user zoom disable; image pinch remains enabled. Other app repositories untouched.
+
+20261213-0859 候选：共享组件独立测试见随包 TEST-REPORT.md；完整应用回归、真机、线上状态未验。
+
+发布端补测：三站完整源码（保留各自原图、原表头及安装引导），Chromium 320/375/390/430px 通过页面启动、日期周期切换、箭头、星期滚轮、现在和版面无横向溢出。记账以模拟账目验证保存、日期导航保留编辑草稿和刷新后原记录保留；生理期检查原月历和小时级说明；营销检查虚拟统计和预约入口。未连接真实账号或云端，未验真机。
