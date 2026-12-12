@@ -1,0 +1,34 @@
+/* Goldy Apps: two-row brand header; no change to business layout or semantic colors. */
+body[data-gsh-theme=gold]{--gsh-ink:#79521e;--gsh-edge:#D6B368;--gsh-light:#FFF4D6;--gsh-mid:#EBC46A;--gsh-deep:#C99A43;--gsh-end:#FFF1C6}
+body[data-gsh-theme=period]{--gsh-ink:#934c6c;--gsh-edge:#DBA7BD;--gsh-light:#F4C6D8;--gsh-mid:#E9A4C1;--gsh-deep:#D88CAB;--gsh-end:#FCE9E4}
+body[data-gsh-theme=green]{--gsh-ink:#286745;--gsh-edge:#9CC8A5;--gsh-light:#C0E5C7;--gsh-mid:#98CFA6;--gsh-deep:#75B78C;--gsh-end:#FAEBC2}
+body[data-gsh-theme=purple]{--gsh-ink:#654280;--gsh-edge:#DDCBE9;--gsh-light:#F1E3F9;--gsh-mid:#CDB3E6;--gsh-deep:#BB9CD5;--gsh-end:#F7EAF8}
+body[data-gsh-theme=blue]{--gsh-ink:#33568d;--gsh-edge:#C9D8F1;--gsh-light:#DCE8FB;--gsh-mid:#B8D0ED;--gsh-deep:#A3BCE7;--gsh-end:#E5E6F8}
+body[data-gsh-theme=transparent]{--gsh-ink:var(--goldy-deep,#79521e);--gsh-edge:var(--goldy-edge,#e4cb94);--gsh-light:#ffffffb8;--gsh-mid:var(--goldy-light,#f2d282);--gsh-deep:#c99a43;--gsh-end:#fff4d6}
+body[data-gsh-app]{--gsh-shine:radial-gradient(circle at 8% 18%,#fff 0 1px,transparent 2px),radial-gradient(circle at 90% 16%,#fff 0 1.3px,transparent 2.4px),radial-gradient(circle at 74% 80%,#fff 0 1px,transparent 2px),linear-gradient(130deg,var(--gsh-deep),var(--gsh-light) 23%,#fffefa 39%,var(--gsh-mid) 57%,var(--gsh-end) 80%,var(--gsh-deep));--gsh-selected:linear-gradient(130deg,var(--gsh-light),#fffefa 40%,var(--gsh-mid) 75%,var(--gsh-light))}
+[data-goldy-shared-anchor], [data-goldy-header-anchor]{width:100%;min-width:0;box-sizing:border-box}
+body[data-gsh-app] .gsh-header,body[data-gsh-app] #goldy-onboarding.goldy-header-controls{box-sizing:border-box;display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;padding:8px 10px;background:var(--gsh-shine);color:var(--gsh-ink);border-radius:0 0 12px 12px;box-shadow:none;font:500 16px/1.2 system-ui,-apple-system,sans-serif}
+body[data-gsh-app] :is(.gsh-row,.goldy-header-row){display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;width:100%}
+body[data-gsh-app] :is(.gsh-logo,.goldy-header-logo){width:31px!important;height:31px!important;min-width:31px;flex:none;object-fit:contain!important;border-radius:7px;margin:0!important;box-shadow:none}
+body[data-gsh-app] :is(.gsh-brand,.goldy-header-brand){flex:1;min-width:0;white-space:nowrap;font-weight:650;font-size:16px;line-height:1.2;color:inherit;letter-spacing:0}
+body[data-gsh-app] :is(.gsh-actions,.goldy-header-icons){display:flex;align-items:center;gap:1px;flex:none}
+body[data-gsh-app] :is(.gsh-actions,.goldy-header-icons) button{display:grid;place-items:center;width:32px;height:40px;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:6px;background:none;box-shadow:none;color:inherit;flex:none}
+body[data-gsh-app] :is(.gsh-actions,.goldy-header-icons) button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+body[data-gsh-app] :is(.gsh-actions,.goldy-header-icons) button:disabled{opacity:.4;cursor:default}
+body[data-gsh-app] :is(.gsh-languages,.goldy-header-languages){display:flex;justify-content:flex-end;gap:5px;align-items:center}
+body[data-gsh-app] :is(.gsh-languages,.goldy-header-languages) button{box-sizing:border-box;display:grid;place-items:center;width:66px;min-width:66px;height:24px;min-height:24px;padding:0;margin:0;border:1px solid var(--gsh-edge);border-radius:5px;background:#fffdfd;color:var(--gsh-ink);font:500 12px/1 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:none;opacity:1}
+body[data-gsh-app] :is(.gsh-languages,.goldy-header-languages) button[aria-pressed=true]{background:var(--gsh-selected);border-color:var(--gsh-edge)}
+body[data-gsh-app=ledger]>header,body[data-gsh-app=drive]>header{display:block;padding:0;background:transparent;border:0;box-shadow:none}
+body[data-gsh-app=ledger] #glLanguage[hidden],body[data-gsh-app=ledger] .gl-brand[hidden],body[data-gsh-app=ledger] #brand[hidden]{display:none!important}
+body[data-gsh-app=drive] .gsh-search{display:flex;justify-content:flex-end;padding:0 12px}body[data-gsh-app=drive] .gsh-search #searchButton{margin:0;color:var(--gsh-ink)}
+body[data-gsh-app=period] #app header #goldy-onboarding{background:transparent;padding:0;border-radius:0}
+body[data-gsh-app=period] #app header{background-image:var(--gsh-shine)!important}
+body[data-gsh-app=english] #home-stage>[data-goldy-shared-anchor]{position:absolute;top:env(safe-area-inset-top,0px);left:0;z-index:32}
+body[data-gsh-app=english] .gsh-header{background:transparent!important;border:0!important;box-shadow:none!important}
+body[data-gsh-app=english] #goldy-global-account-trigger,body[data-gsh-app=english] #goldy-global-settings-trigger{display:none!important}
+body[data-gsh-app=english] #home-stage .journey-title{top:max(calc(env(safe-area-inset-top,0px) + 84px),11%)!important}
+body[data-gsh-app=english] #home-stage .bottom-nav{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+body[data-gsh-app=english] #home-stage #goldy-release-version{position:absolute;bottom:env(safe-area-inset-bottom,0px);left:0;right:0;height:20px;padding:2px 4px;border:0;background:transparent;text-shadow:0 1px 2px #fff;z-index:31;pointer-events:none}
+body[data-gsh-app] #goldy-release-version{display:block;box-sizing:border-box;width:100%;padding:9px 4px;margin:0;text-align:center;white-space:nowrap;font:400 clamp(9px,2.8vw,12px)/1.4 system-ui,-apple-system,sans-serif;color:var(--gsh-ink);font-variant-numeric:tabular-nums;border-top:1px solid var(--gsh-edge)}
+.gsh-share{box-sizing:border-box;width:min(92vw,360px);border:1px solid var(--gsh-edge);border-radius:14px;padding:16px;background:#fff;color:var(--gsh-ink);font:15px system-ui}.gsh-share::backdrop{background:#0005}.gsh-share h2{font-size:17px;margin:0 25px 10px 0}.gsh-share p{overflow-wrap:anywhere}.gsh-share button{display:block;width:100%;margin:7px 0;padding:8px;border:1px solid var(--gsh-edge);border-radius:8px;color:var(--gsh-ink);background:var(--gsh-selected)}.gsh-share .gsh-close{float:right;width:28px;padding:0;background:none;border:0;color:#b52535;font-size:24px;margin:0}
+@media(max-width:350px){body[data-gsh-app] :is(.gsh-header,#goldy-onboarding.goldy-header-controls){padding-left:6px;padding-right:6px}body[data-gsh-app] :is(.gsh-actions,.goldy-header-icons) button{width:29px}}
