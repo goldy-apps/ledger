@@ -1,0 +1,19 @@
+/* ledger: approved brand palette; only color, no business or layout changes. */
+:root{--ga-ink:#79521E;--ga-edge:#DFC28A;--ga-soft:#FFFAEF;--ga-light:#FFF4D6;--ga-mid:#EDCA76;--ga-deep:#C69A45;--ga-gradient:linear-gradient(135deg,var(--ga-light) 0%,var(--ga-mid) 40%,#fff 62%,var(--ga-light) 82%,var(--ga-mid) 100%);--ga-selected:linear-gradient(135deg,var(--ga-light),var(--ga-mid),var(--ga-light));--ga-action:linear-gradient(135deg,var(--ga-light),var(--ga-mid));}
+
+:root{--gold:var(--ga-deep);--dark:var(--ga-ink);--cream:var(--ga-light);--bg:var(--ga-soft);--line:var(--ga-edge);--muted:#806c4c}
+body{background:var(--ga-soft)}
+header{background:var(--ga-gradient);color:var(--ga-ink)}
+header h1{color:var(--ga-ink)}
+header .gl-language button{color:var(--ga-ink);border-color:var(--ga-edge);background:#fff}
+header .gl-language button.selected{background:var(--ga-selected)}
+.card,dialog,#glDialog{border-color:var(--ga-edge)}
+.summary,.gl-summary{background:var(--ga-gradient);border-color:var(--ga-edge)}
+.primary,.selected{background:var(--ga-selected);border-color:var(--ga-edge);color:var(--ga-ink)}
+nav{border-top-color:var(--ga-edge)}
+nav button.active{background:var(--ga-selected);color:var(--ga-ink)}
+.gl-section-title,.metric b,.gl-group-head,.gl-bill-head,.gl-calc-screen{color:var(--ga-ink)}
+.gl-time,.gl-end,.gl-money-main,.gl-formula,.gl-result,.gl-calc-screen{border-color:var(--ga-edge)}
+.gl-formula.selected,.gl-form .gl-actions [data-gl=kind].selected,.gl-form .gl-kinds button.selected{background:var(--ga-selected);border-color:var(--ga-edge)}
+input:focus,select:focus,button:focus-visible{outline-color:var(--ga-deep)}
+/* Original income/expense, destructive, crop and nested-detail colors intentionally retained. */
