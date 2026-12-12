@@ -1,5 +1,5 @@
 /* ledger: approved brand palette; only color, no business or layout changes. */
-:root{--ga-ink:#79521E;--ga-edge:#DFC28A;--ga-soft:#FFFAEF;--ga-light:#FFF4D6;--ga-mid:#EDCA76;--ga-deep:#C69A45;--ga-gradient:linear-gradient(135deg,var(--ga-light) 0%,var(--ga-mid) 40%,#fff 62%,var(--ga-light) 82%,var(--ga-mid) 100%);--ga-selected:linear-gradient(135deg,var(--ga-light),var(--ga-mid),var(--ga-light));--ga-action:linear-gradient(135deg,var(--ga-light),var(--ga-mid));}
+:root{--ga-ink:#79521E;--ga-edge:#D6B368;--ga-soft:#FFFAEF;--ga-light:#FFF4D6;--ga-mid:#EDCA76;--ga-deep:#C69A45;--ga-gradient:linear-gradient(135deg,var(--ga-light) 0%,var(--ga-mid) 40%,#fff 62%,var(--ga-light) 82%,var(--ga-mid) 100%);--ga-selected:linear-gradient(135deg,var(--ga-light),var(--ga-mid),var(--ga-light));--ga-action:linear-gradient(135deg,var(--ga-light),var(--ga-mid));}
 
 :root{--gold:var(--ga-deep);--dark:var(--ga-ink);--cream:var(--ga-light);--bg:var(--ga-soft);--line:var(--ga-edge);--muted:#806c4c}
 body{background:var(--ga-soft)}
@@ -17,3 +17,19 @@ nav button.active{background:var(--ga-selected);color:var(--ga-ink)}
 .gl-formula.selected,.gl-form .gl-actions [data-gl=kind].selected,.gl-form .gl-kinds button.selected{background:var(--ga-selected);border-color:var(--ga-edge)}
 input:focus,select:focus,button:focus-visible{outline-color:var(--ga-deep)}
 /* Original income/expense, destructive, crop and nested-detail colors intentionally retained. */
+
+/* Approved full-app pearl-glass theme. Static micro-glints; no animations or overlay of controls. */
+:root{--ga-pearl:#FFFDF3;--ga-metal:#C99A43;--ga-champagne:#FFF1C6;--ga-shine:radial-gradient(circle at 7% 17%,#fff 0 1px,transparent 2px),radial-gradient(circle at 92% 16%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 83% 78%,#fff 0 1px,transparent 2.5px),radial-gradient(circle at 25% 85%,#fff9 0 1px,transparent 2px),radial-gradient(ellipse at 65% 0%,#fffc 0%,transparent 49%);--ga-metal-flow:linear-gradient(130deg,#C99A43 0%,#F3D78E 20%,#FFFDF3 40%,#EBC46A 57%,#FFF1C6 79%,#D0A04A 100%);--ga-gradient:var(--ga-shine),var(--ga-metal-flow);--ga-selected:radial-gradient(ellipse at 82% 9%,#fffffff5 0%,transparent 38%),radial-gradient(circle at 12% 18%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#F3D78E,#FFFDF3 32%,#EBC46A 62%,#FFF1C6 86%,#D0A04A);--ga-action:var(--ga-selected);--ga-white:linear-gradient(145deg,#fff 0%,#FFFDF3 60%,var(--ga-soft) 100%);--ga-card:radial-gradient(ellipse at 94% 0%,#fff 0%,transparent 40%),linear-gradient(140deg,#fff 0%,#FFFDF3 55%,var(--ga-soft) 100%);--ga-glass-shadow:inset 0 1px 1px #fffe,inset 0 -1px 1px #fff8,0 1px 3px #0000000c;--ga-page:radial-gradient(ellipse at 12% 0%,#F3D78E55,transparent 42%),radial-gradient(ellipse at 90% 80%,#FFF1C677,transparent 45%),var(--ga-soft);}
+body{background:var(--ga-page)}
+/* Consistent all-page surfaces; semantic indicators and native system graphics remain unchanged. */
+.goldy-time .gt-modes .gt-now,.goldy-time .gt-modes button[aria-pressed=true],.gt-dialog .gt-confirm{background:var(--ga-selected);box-shadow:var(--ga-glass-shadow)}
+.gt-dialog{background:var(--ga-card);border-color:var(--ga-edge)}
+.gt-dialog .gt-wheel-item[aria-selected=true]{background:var(--ga-light)}
+header{background:var(--ga-gradient);box-shadow:var(--ga-glass-shadow)}
+main .card,main .scanrow{background:var(--ga-card);border-color:var(--ga-edge);box-shadow:var(--ga-glass-shadow)}
+main .summary,main .gl-summary,main .card.summary,main .card.gl-summary{background:var(--ga-gradient);box-shadow:var(--ga-glass-shadow)}
+main .card h2,main .card h3,main h2,main h3{color:var(--ga-ink)}
+nav{background:var(--ga-white)}nav button.active,header .gl-language button.selected,.primary,.selected,.gl-formula.selected,.gl-form .gl-actions [data-gl=kind].selected,.gl-form .gl-kinds button.selected{background:var(--ga-selected);box-shadow:var(--ga-glass-shadow)}
+.gl-time,.gl-end,.gl-formula,.gl-result,.gl-calc-screen,dialog:not(.gt-dialog),#glDialog{background:var(--ga-white);border-color:var(--ga-edge)}
+.gl-formula.selected{background:var(--ga-selected)}
+.bar i{background:var(--ga-selected)}
