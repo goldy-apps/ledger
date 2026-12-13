@@ -33,3 +33,11 @@ nav{background:var(--ga-white)}nav button.active,header .gl-language button.sele
 .gl-time,.gl-end,.gl-formula,.gl-result,.gl-calc-screen,dialog:not(.gt-dialog),#glDialog{background:var(--ga-white);border-color:var(--ga-edge)}
 .gl-formula.selected{background:var(--ga-selected)}
 .bar i{background:var(--ga-selected)}
+
+/* GA-PAGE-BG: ledger gold theme, page canvas only. */
+:root{--goldy-page-bg:#FFFDF8}
+body{background:var(--goldy-page-bg)}
+/* Remove only the obsolete outer header surface and hidden legacy controls.
+   Keep #glLanguage in the DOM: the existing brand header adapter calls its buttons. */
+body>header:has(>[data-goldy-header-anchor]){background:transparent!important;box-shadow:none!important}
+body>header>#glLanguage[hidden],body>header>.gl-brand[hidden]{display:none!important}
