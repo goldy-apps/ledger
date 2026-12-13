@@ -1,0 +1,19 @@
+/* Only marketing account views and explicitly fictional data. Real values retain original CSS. */
+#goldy-coachmark .mkt-account-form{display:grid;gap:inherit;margin:0;min-width:0}
+#goldy-coachmark .mkt-account-form .mkt-primary{width:100%}
+#goldy-coachmark .mkt-secondary{height:36px;border:1px solid var(--gh-border);border-radius:8px;background:#fff;color:var(--gh-ink);font-size:13px}
+#goldy-coachmark[data-account-view="account"] #goldy-language-choice .mkt-account{gap:9px;padding-top:4px}
+#goldy-coachmark .mkt-terms a{color:var(--gh-ink);text-decoration:underline}
+#goldy-coachmark .mkt-status-msg{overflow-wrap:anywhere}
+/* Latest approved: keep the original numeric typography and brand color. */
+body[data-goldy-header-app="ledger"] #marketing-app .stat[data-demo="true"]{container-type:inline-size}
+body[data-goldy-header-app="ledger"] #marketing-app .stat[data-demo="true"] .demo-value-row{display:flex;align-items:baseline;gap:4px;min-width:0;flex-wrap:wrap}
+body[data-goldy-header-app="ledger"] #marketing-app:has(.goldy-time) .stat[data-demo="true"] .demo-value-row{margin-top:3px}
+body[data-goldy-header-app="ledger"] #marketing-app .stat[data-demo="true"] strong.demo-value{white-space:nowrap;flex:none}
+body[data-goldy-header-app="ledger"] #marketing-app .stat[data-demo="true"] .demo-inline{font-size:clamp(8px,6.4cqi,10px);font-weight:400;color:#a0aaa4;white-space:nowrap;line-height:1.35}
+body[data-goldy-header-app="ledger"] #marketing-app :is(.demo-detail,.demo-note,.feature.current small,.feature.planned .planned-label){color:#77847d;font-weight:400}
+/* The standalone account dialog is compact; do not change the first-use guide geometry. */
+body[data-goldy-header-app="ledger"] #goldy-coachmark[data-step][data-stage][data-account-origin="account"]{height:auto!important;min-height:0;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto}
+
+/* Ledger rule: preserve 16px editable inputs to prevent iPhone zoom. */
+body[data-goldy-header-app="ledger"] #goldy-coachmark input.mkt-input{font-size:16px!important}

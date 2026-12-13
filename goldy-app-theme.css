@@ -41,3 +41,13 @@ body{background:var(--goldy-page-bg)}
    Keep #glLanguage in the DOM: the existing brand header adapter calls its buttons. */
 body>header:has(>[data-goldy-header-anchor]){background:transparent!important;box-shadow:none!important}
 body>header>#glLanguage[hidden],body>header>.gl-brand[hidden]{display:none!important}
+
+/* Mother layout integration: canvas and header wrapper only. */
+body{background:var(--goldy-page-bg,#FFFDF8)}
+body>header:has(>[data-goldy-header-anchor]){padding:0 10px!important;position:sticky;top:0;z-index:8;}
+body>main#app{padding-inline:10px}
+body[data-goldy-header-app="ledger"] #goldy-onboarding.goldy-header-controls{background:var(--ga-gradient,var(--gh-bg))}
+
+body[data-goldy-header-app="ledger"]{--gh-ink:var(--ga-ink);--gh-border:var(--ga-edge);--gh-selected:var(--ga-mid);--gh-soft:var(--ga-soft);--gh-bg:var(--ga-gradient)}
+
+body[data-goldy-header-app="ledger"]{background:var(--goldy-page-bg,#FFFDF8)}
