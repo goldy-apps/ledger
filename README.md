@@ -1,3 +1,5 @@
+Goldy Ledger 20261216-0830 — 对账金额匹配和编辑修复，验收见 TEST-REPORT.txt。
+
 Goldy Ledger 20261216-0821 — 管理账单及凭证编辑，用户授权直接提交，验收见 TEST-REPORT.txt。
 
 Goldy Ledger 20261216-0756 — 对账界面及历史归档，用户授权直接提交；验收状态见 TEST-REPORT.txt。
