@@ -69,5 +69,54 @@ if(typeof document!=='undefined'){
  async function editPhoto(){if(!originalPhoto||busy)return;drawScan();let host=dlg.querySelector('#scanCrop');try{await LedgerCrop.open(originalPhoto,host,blob=>void recognize(blob),()=>{host.innerHTML=''},t)}catch(e){dlg.querySelector('#scanStatus').textContent=t('无法读取图片，请选择 JPG 或 PNG。','Cannot open image; choose JPG or PNG.')}}
  async function recognize(blob){if(busy)return;if(rows.length&&!confirm(t('重新识别将替换本次临时预览，已保存账目不受影响。继续？','Replace the current temporary preview? Saved jobs are unaffected.')))return;busy=true;drawScan();let status=dlg.querySelector('#scanStatus');status.textContent=t('正在加载识别组件…','Loading OCR engine…');let worker;try{let lib=await loadOCR();worker=await lib.createWorker(['eng','chi_sim'],1,{logger:m=>{if(status.isConnected)status.textContent=t('识别中：','Recognizing: ')+`${m.status||''} ${Number.isFinite(m.progress)?Math.round(m.progress*100)+'%':''}`}});await worker.setParameters({tessedit_pageseg_mode:6,preserve_interword_spaces:'1'});let result=await worker.recognize(blob);scanText=result.data.text||'';busy=false;drawScan();parse();if(Number(result.data.confidence)<60)dlg.querySelector('#scanStatus').textContent=t('识别可信度较低，请重新裁剪或人工核对；不自动导入。','Low confidence. Re-crop or verify manually; nothing imported.')}catch(e){busy=false;drawScan();dlg.querySelector('#scanStatus').textContent=t('识别未完成，原图已保留，可重新裁剪或手动新增。','OCR failed. Original retained; re-crop or add manually.')}finally{if(worker)try{await worker.terminate()}catch(e){}}}
  function scanClick(e){let b=e.target.closest('[data-scan]');if(!b||busy)return;let a=b.dataset.scan;if(a==='close')dlg.close();if(a==='camera')dlg.querySelector('#scanCamera').click();if(a==='gallery')dlg.querySelector('#scanGallery').click();if(a==='recrop')void editPhoto();if(a==='parse'){if(rows.length&&!confirm(t('重新解析将替换本次预览。继续？','Replace current preview?')))return;parse()}if(a==='remove'){let i=+b.dataset.index;if(rows[i]){deletedRows.push({i,row:rows.splice(i,1)[0]});drawReview()}}if(a==='undo'){let d=deletedRows.pop();if(d){rows.splice(d.i,0,d.row);drawReview()}}if(a==='add'){rows.push({date:scanDate,time:'',project:'',minutes:'',price:'',rate:state.settings.rate,source:'',issues:[],selected:true,detectedDate:false});drawReview()}if(a==='save')saveScan()}
- document.addEventListener('click',e=>{let b=e.target.closest('[data-photo]');if(b){if(page==='home')syncJob();if(page==='wage')syncWage();openScan(b.dataset.photo)}});
+
+ // Receipt OCR is separate from upload/manual image and existing payslip/batch paths.
+ function openReceipt(){
+   if(busy||page!=='home'||!draft)return;
+   const owner=KEY,target=draft,originalCurrency=draft.currency;
+   const d=glModal(T('拍照识别','Scan receipt'),'<p class="muted">'+T('拍照或选择照片。识别结果仅供核对，确认后填入金额，不自动保存账目。','Take a photo or select an image. Review results before filling the amount. Nothing is saved automatically.')+'</p><div class="choices"><button type="button" id="glReceiptCamera">'+T('拍照','Camera')+'</button><button type="button" id="glReceiptGallery">'+T('选择照片','Choose photo')+'</button></div><input type="file" id="glReceiptCameraFile" accept="image/*" capture="environment" hidden><input type="file" id="glReceiptGalleryFile" accept="image/*" hidden><div id="glReceiptCrop"></div><p id="glReceiptStatus" role="status"></p><label for="glReceiptText">'+T('识别原文','Recognized text')+'</label><textarea id="glReceiptText" rows="4" readonly></textarea><label for="glReceiptAmount">'+T('核对金额','Review amount')+' ('+esc(originalCurrency)+')</label><input id="glReceiptAmount" type="text" inputmode="decimal" autocomplete="off"><p class="muted">'+T('保留当前收支类型、公式和备注，请核对计算结果后再保存。','Current type, formula and note are retained. Review the calculated result before saving.')+'</p>',()=>{
+     if(!active()||working||!recognized)return false;
+     const v=amount.value.trim();
+     if(!/^\d+(?:\.\d{1,2})?$/.test(v)||!isNum(v)){status.textContent=T('请核对并输入有效金额。','Review and enter a valid amount.');return false}
+     if(target.price!==''&&!window.confirm(T('替换当前录入金额？','Replace the current draft amount?')))return false;
+     target.price=(cents(v)/100).toFixed(2);return true
+   });
+   const amount=d.querySelector('#glReceiptAmount'),status=d.querySelector('#glReceiptStatus'),raw=d.querySelector('#glReceiptText'),crop=d.querySelector('#glReceiptCrop'),ok=d.querySelector('[data-gl-ok]');
+   let working=false,recognized=false,seq=0;
+   const active=()=>d.open&&d.querySelector('#glReceiptAmount')===amount&&KEY===owner&&page==='home'&&draft===target&&draft.currency===originalCurrency;
+   const ready=()=>{ok.disabled=working||!recognized};
+   ready();
+   function candidate(text){
+     const values=[];
+     for(const line of text.normalize('NFKC').split(/\r?\n/)){
+       if(!/(?:grand\s*total|amount\s*(?:due|paid)|total\s*(?:due|paid|amount)|合计|总计|应付|实付|^\s*total\b)/i.test(line)||/sub\s*total|小计|tax\s*total|GST|balance\s*forward/i.test(line))continue;
+       const m=line.match(/(?:^|[^\d])(\d{1,3}(?:,\d{3})+\.\d{2}|\d+\.\d{2})\s*$/);
+       if(m)values.push(m[1].replace(/,/g,''));
+     }
+     const unique=[...new Set(values)];
+     return unique.length===1?unique[0]:'';
+   }
+   async function runOCR(blob,id){
+     if(!active()||seq!==id)return;
+     working=true;recognized=false;ready();raw.value='';amount.value='';status.textContent=T('正在加载识别组件…','Loading OCR engine…');let worker;
+     try{
+       const lib=await loadOCR();
+       worker=await lib.createWorker(['eng','chi_sim'],1,{logger:m=>{if(active()&&seq===id)status.textContent=T('识别中：','Recognizing: ')+(Number.isFinite(m.progress)?Math.round(m.progress*100)+'%':'')}});
+       await worker.setParameters({tessedit_pageseg_mode:6,preserve_interword_spaces:'1'});
+       const result=await worker.recognize(blob);
+       if(!active()||seq!==id)return;
+       raw.value=result.data.text||'';recognized=!!raw.value.trim();amount.value=Number(result.data.confidence)>=60?candidate(raw.value):'';
+       // Explicit mismatched currency is never silently applied to the selected ledger currency.
+       const codes=[...raw.value.matchAll(/\b(AUD|USD|CNY|RMB|NZD|GBP|EUR|CAD)\b/gi)].map(m=>m[1].toUpperCase()==='RMB'?'CNY':m[1].toUpperCase());
+       if(PhotoImport.currencyConflicts(codes,originalCurrency).length){amount.value='';status.textContent=T('票据币种可能不同，请核对原文、金额及账本币种。','Receipt currency may differ. Check text, amount and ledger currency.')}
+       else status.textContent=recognized?T('请核对识别文字和金额；金额不明确时请手动输入。','Review the recognized text and amount; enter the amount manually if unclear.'):T('未识别到文字，请重新拍摄或选择图片。','No text recognized. Retake or choose another image.');
+     }catch(e){if(active()&&seq===id)status.textContent=T('识别失败，可重新选择图片或返回手动录入。','OCR failed. Choose another image or return to manual entry.')}
+     finally{if(worker)try{await worker.terminate()}catch(e){}if(active()&&seq===id){working=false;ready()}}
+   }
+   for(const [button,input] of [['glReceiptCamera','glReceiptCameraFile'],['glReceiptGallery','glReceiptGalleryFile']]){
+     const file=d.querySelector('#'+input);d.querySelector('#'+button).onclick=()=>{if(!working){file.value='';file.click()}};
+     file.onchange=async()=>{const f=file.files?.[0];if(!f||!active()||working)return;if(f.size>25*1024*1024){status.textContent=T('请选择小于25MB的照片。','Choose a photo under 25 MB.');return}const id=++seq;recognized=false;ready();raw.value='';amount.value='';status.textContent='';try{await LedgerCrop.open(f,crop,blob=>{if(active()&&seq===id)void runOCR(blob,id)},()=>{if(active()&&seq===id)crop.innerHTML=''},T)}catch(e){if(active()&&seq===id)status.textContent=T('无法读取照片，请重新选择。','Cannot open photo. Choose another.')}};
+   }
+ }
+ document.addEventListener('click',e=>{let b=e.target.closest('[data-photo]');if(b){if(b.dataset.photo==='receipt'){openReceipt();return}if(page==='home')syncJob();if(page==='wage')syncWage();openScan(b.dataset.photo)}});
 }
