@@ -45,3 +45,15 @@ input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]
 .gl-amount-field>#glAmount:focus{color:inherit;caret-color:auto}
 .gl-amount-field>#glAmountDisplay{display:block;pointer-events:none;width:100%;padding:0 2px;text-align:center;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;line-height:1.25}
 .gl-amount-field:focus-within>#glAmountDisplay{visibility:hidden}
+
+/* 20261216-0204: note shortcuts and actual text-width fixes. */
+.gl-form .gl-note-row{margin-top:12px;margin-bottom:4px}
+.gl-form .gl-note-row .gl-note-choice{color:var(--ga-ink,var(--dark));border-color:var(--ga-edge,var(--line));background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-form .gl-note-row .gl-note-choice.selected{background:var(--ga-selected,var(--cream));border-color:var(--ga-edge,var(--line))}
+.gl-form .gl-note-row .gl-note-choice:disabled{opacity:.45}
+.gl-history .gl-hour-detail{grid-template-columns:minmax(0,calc(42.857142857% - 38px)) 24px repeat(2,minmax(0,1fr)) 17px 17px}
+.gl-history .gl-hour-fields{grid-template-columns:minmax(0,1fr) 36px}
+html[lang=en] .gl-history .gl-hour-detail{grid-template-columns:minmax(0,calc(42.857142857% - 46px)) 32px repeat(2,minmax(0,1fr)) 17px 17px}
+html[lang=en] .gl-history .gl-hour-fields{grid-template-columns:minmax(0,1fr) 44px}
+.gl-history .gl-sign-heading,.gl-history .gl-record-duration{font-size:11px}
+#glReceiptText,#glReceiptAmount{font-size:16px}
