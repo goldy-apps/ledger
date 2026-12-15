@@ -1,3 +1,5 @@
+Goldy Ledger 20261216-0821 — 管理账单及凭证编辑，用户授权直接提交，验收见 TEST-REPORT.txt。
+
 Goldy Ledger 20261216-0756 — 对账界面及历史归档，用户授权直接提交；验收状态见 TEST-REPORT.txt。
 
 Goldy Ledger 20261216-0728 — 用户授权直接发布对账专项；部署状态以 GitHub Pages 实际运行结果为准，未实测项目见 TEST-REPORT.txt。
