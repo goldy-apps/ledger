@@ -1,3 +1,5 @@
+Goldy Ledger 20261216-0220 — 统一账号无损迁移候选，未上线；见 UPDATE-NOTES.md。
+
 Goldy Ledger 20261216-0204 — 候选，未上线；详见 UPDATE-NOTES.md。
 
 Goldy Ledger 20261213-2327
