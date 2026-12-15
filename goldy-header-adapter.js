@@ -4,7 +4,7 @@ const themeKey='goldy.ledger.theme';
 const tr=(zh,en)=>state.settings.lang==='en'?en:zh;
 const choose=v=>{if(state.settings.lang!==v){const button=document.querySelector(`#glLanguage [data-v="${v}"]`);if(!button)return false;button.click();}return state.settings.lang===v;};
 const openTheme=()=>{const ui=window.GoldyOnboarding;if(typeof ui?.openTheme!=='function'){alert(tr('通用设置尚未加载，请联网刷新后重试。','Shared settings have not loaded. Refresh online and try again.'));return false;}ui.openTheme();return true;};
-function goMe(id){document.querySelector('#nav [data-page="me"]')?.click();document.getElementById(id)?.scrollIntoView({block:'start'});}
+function goMe(id){document.querySelector('#nav [data-page="me"]')?.click();const main=document.getElementById('app');if(main&&document.body.hasAttribute('data-ledger-me'))main.scrollTop=0;else document.getElementById(id)?.scrollIntoView({block:'start'});}
 window.GoldyOnboardingAdapter={current:()=>state.settings.lang,set:choose,restore:choose,canOpenAccount:()=>!!window.LedgerAccount,openAccount(){goMe('ledgerAccountStatus')},openSettings:openTheme};
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-ledger-theme]'))openTheme();});
 function syncTheme(value){if(value&&['classic','gold','pink','green','blue','purple','sapphire'].includes(value))window.GoldyOnboarding?.setTheme?.(value);}
