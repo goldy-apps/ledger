@@ -56,3 +56,13 @@ body[data-goldy-header-app="ledger"]{background:var(--goldy-page-bg,#FFFDF8)}
 :root{--ga-card:#fff;--ga-glass-shadow:none;--goldy-shell-theme-light:var(--ga-soft)}
 body[data-goldy-chrome-follow] main{padding-bottom:calc(var(--goldy-nav-space,50px) + 12px)}
 body[data-goldy-chrome-follow] #goldy-onboarding{--gh-ink:var(--ga-ink);--gh-border:var(--ga-edge)}
+
+/* App-specific colour bridge: shared theme selection owns the palette. Preserve the original gold fallback and semantic income/expense colours. */
+body[data-goldy-active-theme]:not([data-goldy-active-theme="gold"]){
+ --ledger-theme-ink:var(--ga-ink);--ledger-theme-edge:var(--ga-edge);
+ --ledger-theme-soft:var(--goldy-page-bg);--ledger-theme-light:var(--ga-light);
+ --ledger-theme-mid:var(--ga-mid);--ledger-theme-deep:var(--ga-deep);
+ --ledger-theme-muted:var(--ga-ink);--muted:var(--ga-ink);
+}
+.ledger-theme-entry,.ledger-shared-settings-link{display:block;width:100%;border:1px solid var(--ga-edge);border-radius:12px;background:var(--ga-selected);color:var(--ga-ink);padding:12px;font:inherit;cursor:pointer}
+.ledger-shared-settings-link{margin:10px 0}
