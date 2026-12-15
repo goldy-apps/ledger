@@ -1,3 +1,5 @@
+Goldy Ledger 20261216-0910 — 对账布局与邮箱验证显示候选，未上线，未完成数据安全专项。
+
 Goldy Ledger 20261216-0830 — 对账金额匹配和编辑修复，验收见 TEST-REPORT.txt。
 
 Goldy Ledger 20261216-0821 — 管理账单及凭证编辑，用户授权直接提交，验收见 TEST-REPORT.txt。
