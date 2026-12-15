@@ -46,8 +46,13 @@ body>header>#glLanguage[hidden],body>header>.gl-brand[hidden]{display:none!impor
 body{background:var(--goldy-page-bg,#FFFDF8)}
 body>header:has(>[data-goldy-header-anchor]){padding:0 10px!important;position:sticky;top:0;z-index:8;}
 body>main#app{padding-inline:10px}
-body[data-goldy-header-app="ledger"] #goldy-onboarding.goldy-header-controls{background:var(--ga-gradient,var(--gh-bg))}
+/* Shared header surface is owned by the current common module. */
 
 body[data-goldy-header-app="ledger"]{--gh-ink:var(--ga-ink);--gh-border:var(--ga-edge);--gh-selected:var(--ga-mid);--gh-soft:var(--ga-soft);--gh-bg:var(--ga-gradient)}
 
 body[data-goldy-header-app="ledger"]{background:var(--goldy-page-bg,#FFFDF8)}
+
+/* Ledger business adapter: no private shared chrome geometry. */
+:root{--ga-card:#fff;--ga-glass-shadow:none;--goldy-shell-theme-light:var(--ga-soft)}
+body[data-goldy-chrome-follow] main{padding-bottom:calc(var(--goldy-nav-space,50px) + 12px)}
+body[data-goldy-chrome-follow] #goldy-onboarding{--gh-ink:var(--ga-ink);--gh-border:var(--ga-edge)}
