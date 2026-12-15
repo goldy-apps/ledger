@@ -1,4 +1,4 @@
-Goldy Ledger 20261216-0728 — 对账专项候选，未上线。
+Goldy Ledger 20261216-0728 — 用户授权直接发布对账专项；部署状态以 GitHub Pages 实际运行结果为准，未实测项目见 TEST-REPORT.txt。
 
 Goldy Ledger 20261216-0301 — 统一账号迁移入口及共享组件发布，实际迁移需服务器核验；见 UPDATE-NOTES.md。
 
