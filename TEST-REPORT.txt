@@ -175,3 +175,5 @@ LIMIT: no additional functional tests on the merged application. Actual iPhone S
 营销 2118 母版 b320ce905d381068de03a03037256036a0a42642；记账本基准 f493ede2c76b72c2b53d522ab38c64bf6d93d5b3。复用表头、指引和账户界面，保留原 Firebase 项目、账目和同步；真机与真实邮件未验。
 
 20261216-1135 candidate: JavaScript syntax (modified JS) PASS; fixed formula 5 assertions PASS (weekly example, super, monthly rejection, out-of-range rejection, total); HTML/browser/real iPhone, historical plan migration, account backup and deployment NOT TESTED. No real personal data included. Not approved for main until acceptance.
+
+Continuation: modified JS syntax PASS; fixed formula 4 checks PASS; custom date aggregation includes start/end and excludes next day PASS. Native mobile date/time pickers, real browser layout, legacy plans, real account and deployment still not verified.
