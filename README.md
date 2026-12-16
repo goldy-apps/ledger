@@ -1,4 +1,4 @@
-Goldy Ledger 20261216-0952 — 我的页面按最终确认预览合并、紧凑主题化布局；验收见 TEST-REPORT.txt。
+Goldy Ledger 20261216-1148 — 对账时间区、账单分类、固定公式与养老金专项更新；验收见 TEST-REPORT.txt。
 
 Goldy Ledger 20261216-0934 — 我的页面按确认布局合并，基础账目增量对照，完整重建未开放；验收见 TEST-REPORT.txt。
 

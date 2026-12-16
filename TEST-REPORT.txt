@@ -177,3 +177,8 @@ LIMIT: no additional functional tests on the merged application. Actual iPhone S
 20261216-1135 candidate: JavaScript syntax (modified JS) PASS; fixed formula 5 assertions PASS (weekly example, super, monthly rejection, out-of-range rejection, total); HTML/browser/real iPhone, historical plan migration, account backup and deployment NOT TESTED. No real personal data included. Not approved for main until acceptance.
 
 Continuation: modified JS syntax PASS; fixed formula 4 checks PASS; custom date aggregation includes start/end and excludes next day PASS. Native mobile date/time pickers, real browser layout, legacy plans, real account and deployment still not verified.
+
+20261216-1148 发布前复验
+- Chromium 手机触控模式 320/375/390/430 像素，中英两种语言、三种主题状态，共 24 组对账控件尺寸与文字检查通过。
+- 检查了双日期编辑、按范围前后切换、小时切换、周期锁定、固定公式保存/读取/应用/编辑/删除、月度禁用周薪公式、旧账目和工资及分类备注、本机历史账单不被公式库覆盖。
+- 测试样本：应收 A$1000、实收 A$820，默认养老金 A$120，银行卡仍为 A$820，合计 A$940；自定义周薪公式只在税前基数计算。本次未修改账号同步代码；真实 Firebase 跨设备同步及 iPhone Safari 真机未实测。
