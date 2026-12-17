@@ -1,5 +1,5 @@
 {
-  "name": "金耀记账本 Goldy Ledger",
+  "name": "Goldy Ledger",
   "short_name": "Goldy Ledger",
   "start_url": "./",
   "scope": "./",
@@ -19,5 +19,6 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "lang": "en"
 }
