@@ -57,3 +57,11 @@ html[lang=en] .gl-history .gl-hour-detail{grid-template-columns:minmax(0,calc(42
 html[lang=en] .gl-history .gl-hour-fields{grid-template-columns:minmax(0,1fr) 44px}
 .gl-history .gl-sign-heading,.gl-history .gl-record-duration{font-size:11px}
 #glReceiptText,#glReceiptAmount{font-size:16px}
+
+/* Amount nature: same heading row; never wrap or resize the amount input. */
+.gl-amount-heading{display:flex;align-items:center;gap:4px;min-width:0;margin:0}
+.gl-amount-heading label{flex:none;margin:0}
+.gl-amount-types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;flex:1;min-width:0}
+.gl-amount-types button{min-width:0;min-height:0;height:1.45em;line-height:1.2;padding:0 1px;font-size:clamp(8px,2.55vw,12px);white-space:nowrap;background:#fff;color:var(--ga-ink,var(--ledger-theme-ink));border:1px solid var(--ga-edge,var(--line));border-radius:999px}
+.gl-amount-types button.selected{background:linear-gradient(var(--ledger-theme-light,#fff1bd),var(--ledger-theme-mid,#f2d282));color:var(--ga-ink,var(--ledger-theme-ink))}
+.gl-amount-heading{margin:12px 0 5px}

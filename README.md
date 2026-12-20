@@ -1,3 +1,5 @@
+Goldy Ledger 20261220-1555 — 金额类型分类与对账基数校准候选；参见开发规则、开发记录与测试报告。
+
 Goldy Ledger 20261220-1338 — 公式模板加「应收/实收」基数切换按钮（工作时长、预扣所得税、养老金），选择带记忆并驱动表格自动计算；其余同 1318。验收见 TEST-REPORT.txt。
 
 Goldy Ledger 20261216-0934 — 我的页面按确认布局合并，基础账目增量对照，完整重建未开放；验收见 TEST-REPORT.txt。
@@ -111,3 +113,4 @@ See DEVELOPMENT-RULES.md and UPDATE-NOTES.md for the scope and verification limi
 
 ## 20261213-2327 记录
 营销 2118 母版 b320ce905d381068de03a03037256036a0a42642；记账本基准 f493ede2c76b72c2b53d522ab38c64bf6d93d5b3。复用表头、指引和账户界面，保留原 Firebase 项目、账目和同步；真机与真实邮件未验。
+
