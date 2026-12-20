@@ -42,3 +42,8 @@
 .rc-detail-label>small{flex:none;white-space:nowrap;font-size:clamp(9px,2.6vw,12px)}
 .rc-detail-label .rc-inline-bases{flex:1;min-width:0}
 .rc-detail-label .rc-inline-bases button{flex:1;min-width:0;min-height:0;padding:1px 0;font-size:clamp(7px,2.15vw,10px);white-space:nowrap}
+
+/* Independent reconciliation item removal: align with existing edit pencil. */
+.rc-detail-label>small{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rc-detail-label .rc-remove-cell{flex:none;margin-left:auto;width:24px;min-width:24px;height:18px;padding:0;border:0;border-radius:0;background:transparent;color:var(--dark);font-size:19px;line-height:18px;display:grid;place-items:center}
+.rc-detail-label .rc-remove-cell:focus-visible{outline:2px solid var(--dark);outline-offset:1px}
