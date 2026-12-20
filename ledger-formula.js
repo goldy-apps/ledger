@@ -24,8 +24,8 @@
   // role: gross|net|hours|baseRate|base|loadingRate|loading|tax|super|other
   const T=(zh,en,lang)=>lang==='en'?en:zh;
   const P={};
-  P.hours={id:'hours',name:['应收普通工资 ÷（基本时薪＋加成时薪）','Gross pay ÷ (base rate + loading rate)'],params:[['gross','应收普通工资','Gross pay'],['baseRate','基本时薪','Base rate']],extra:['pct','加成比例（%）','Loading (%)',25],
-    calc:p=>{const lr=p.loadingRate>0?p.loadingRate:p.baseRate*p.pct/100;return (p.baseRate+lr)>0?r2(p.gross/(p.baseRate+lr)):null}};
+  P.hours={id:'hours',name:['实收工资 ÷（基本时薪＋加成时薪）','Net pay ÷ (base rate + loading rate)'],params:[['net','实收工资','Net pay'],['baseRate','基本时薪','Base rate']],extra:['pct','加成比例（%）','Loading (%)',25],
+    calc:p=>{const lr=p.loadingRate>0?p.loadingRate:p.baseRate*p.pct/100;return (p.baseRate+lr)>0?r2(p.net/(p.baseRate+lr)):null}};
   P.base={id:'base',name:['工作时长 × 基本时薪','Hours × base rate'],params:[['hours','工作时长','Hours'],['baseRate','基本时薪','Base rate']],
     calc:p=>money(p.hours*p.baseRate)};
   P.loadingRate={id:'loadingRate',name:['澳洲临时工加成（25%）','Australian casual loading (25%)'],params:[['baseRate','基本时薪','Base rate']],extra:['pct','加成比例（%）','Loading (%)',25],
@@ -175,7 +175,7 @@
     switch(role){
       case 'baseRate':return lr()>0?r2(lr()/(pct/100)):null;
       case 'loadingRate':return baseRate>0?r2(baseRate*pct/100):null;
-      case 'hours':{const den=(baseRate||0)+lr();return (gross>0&&den>0)?r2(gross/den):null}
+      case 'hours':{const den=(baseRate||0)+lr(),base=net>0?net:gross;return (base>0&&den>0)?r2(base/den):null}
       case 'base':return (hours!=null&&baseRate>0)?r2(hours*baseRate):null;
       case 'loading':{const l=lr();return (hours!=null&&l>0)?r2(hours*l):null}
       case 'tax':return gross>0?payg(gross,src.scale||'scale2'):null;
