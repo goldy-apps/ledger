@@ -20,6 +20,8 @@
   const MEM='goldy-ledger-formula-params-v1';
   const _mem=()=>{try{const m=JSON.parse(localStorage.getItem(MEM)||'{}');return m&&typeof m==='object'?m:{}}catch(e){return{}}};
   const _remember=(k,v)=>{try{if(!Number.isFinite(v)||v<=0)return;const m=_mem();if(m[k]===v)return;m[k]=v;localStorage.setItem(MEM,JSON.stringify(m))}catch(e){}};
+  const _rememberRaw=(k,v)=>{try{const m=_mem();if(m[k]===v)return;m[k]=v;localStorage.setItem(MEM,JSON.stringify(m))}catch(e){}};
+  const _baseChoice=role=>{const c=_mem()[role+'.base'];return c==='gross'||c==='net'?c:(role==='hours'?'net':'gross')};
 
   // role: gross|net|hours|baseRate|base|loadingRate|loading|tax|super|other
   const T=(zh,en,lang)=>lang==='en'?en:zh;
@@ -107,7 +109,8 @@
     };
     // 预填：① 账本/账单里已有的数（两侧都找） ② 上次输入过的数 ③ 由已有数推导 ④ 都没有就留空提示，绝不填 0
     const pctDefault=id=>id==='super'?12:25;
-    const seed=(id,k,memo)=>{
+    const seed=(id,k,memo,baseKey,basePick)=>{
+      if(baseKey&&k===baseKey&&basePick){const bv=known[basePick];if(Number.isFinite(bv)&&bv>0)return bv}
       if(k==='pct'){const p=known[id+'.pct'];if(Number.isFinite(p))return p;const mv=memo[id+'.pct'];return Number.isFinite(mv)?mv:pctDefault(id)}
       if(k==='scale')return memo[id+'.scale']||'scale2';
       let v=known[k];
@@ -131,20 +134,36 @@
       if(tpl.extra){const k=tpl.extra[0];const el=wrap.querySelector('[data-fp="'+k+'"]');const n=el&&el.value!==''?Number(el.value):pctDefault(tpl.id);out[k]=Number.isFinite(n)&&n>0?n:pctDefault(tpl.id)}
       return out;
     };
+    let baseKey=null,basePick=null;
     const drawParams=()=>{
       if(!tpl)return;
       const host=wrap.querySelector('[data-fparams]');
       const cols=[...tpl.params].concat(tpl.extra?[tpl.extra]:[]);
+      baseKey=tpl.id==='net'?null:(tpl.params.some(([k])=>k==='gross'||k==='net')?(tpl.params.find(([k])=>k==='gross'||k==='net')||[])[0]:null);
+      basePick=baseKey?_baseChoice(role||tpl.id):null;
+      const baseName=c=>c==='net'?T('实收工资','Net pay',lang):T('应收金额','Gross pay',lang);
       host.innerHTML=cols.map(([k,zh,en])=>{
         if(k==='scale')return '<label class="rc-fp"><span>'+T(zh,en,lang)+'</span><select data-fp="'+k+'"><option value="scale2">'+T('申报免税额度','Threshold claimed',lang)+'</option><option value="scale1">'+T('不申报免税额度','No threshold',lang)+'</option></select></label>';
+        if(baseKey&&k===baseKey){
+          const v=seed(tpl.id,k,mem,baseKey,basePick);
+          return '<div class="rc-fp rc-fpbase"><span><b data-fbaselabel>'+baseName(basePick)+'</b><span class="rc-fbasebtns" role="group"><button type="button" data-fbase="gross"'+(basePick==='gross'?' class="selected"':'')+'>'+T('应收','Gross',lang)+'</button><button type="button" data-fbase="net"'+(basePick==='net'?' class="selected"':'')+'>'+T('实收','Net',lang)+'</button></span></span><input type="number" inputmode="decimal" step="0.01" data-fp="'+k+'" value="'+(v===null?'':v)+'" placeholder="'+T('未记录，请输入','Not recorded, enter',lang)+'"></div>';
+        }
         const v=seed(tpl.id,k,mem);
         return '<label class="rc-fp"><span>'+T(zh,en,lang)+'</span><input type="number" inputmode="decimal" step="0.01" data-fp="'+k+'" value="'+(v===null?'':v)+'" placeholder="'+T('未记录，请输入','Not recorded, enter',lang)+'"></label>';
       }).join('');
-      wrap.querySelector('[data-fform]').textContent=tpl.name[lang==='en'?1:0];
+      wrap.querySelector('[data-fform]').textContent=tpl.name[lang==='en'?1:0]+(baseKey?(lang==='en'?' · ':' · ')+baseName(basePick):'');
       host.querySelectorAll('input,select').forEach(el=>{
         const k=el.dataset.fp;
         const on=()=>{if(k==='scale')_remember(tpl.id+'.'+k,el.value);else _remember(tpl.id+'.'+k,Number(el.value));setOut(tpl.calc(params()))};
         el.oninput=on;el.onchange=on;
+      });
+      host.querySelectorAll('[data-fbase]').forEach(btn=>btn.onclick=()=>{
+        basePick=btn.dataset.fbase;_rememberRaw((role||tpl.id)+'.base',basePick);
+        host.querySelectorAll('[data-fbase]').forEach(x=>x.classList.toggle('selected',x.dataset.fbase===basePick));
+        const lb=host.querySelector('[data-fbaselabel]');if(lb)lb.textContent=baseName(basePick);
+        const inp=host.querySelector('[data-fp="'+baseKey+'"]');const bv=known[basePick];inp.value=Number.isFinite(bv)&&bv>0?bv:'';
+        const ff=wrap.querySelector('[data-fform]');if(ff)ff.textContent=tpl.name[lang==='en'?1:0]+' · '+baseName(basePick);
+        setOut(tpl.calc(params()));
       });
     };
     const pickMode=m=>{
@@ -170,16 +189,18 @@
     const src=inp||{};
     const n=k=>Number.isFinite(src[k])?src[k]:null;
     const gross=n('gross'),net=n('net'),hours=n('hours'),baseRate=n('baseRate'),loadingRate=n('loadingRate'),tax=n('tax'),other=n('other')??0;
+    const pick=(role==='hours'||role==='tax'||role==='super')?_baseChoice(role):null;
+    const amt=def=>{const c=pick||def;const v=c==='net'?net:gross;const alt=c==='net'?gross:net;return v!=null?v:alt};
     const pct=Number.isFinite(src.pct)&&src.pct>0?src.pct:25,spct=Number.isFinite(src.superPct)&&src.superPct>0?src.superPct:12;
     const lr=()=>loadingRate>0?loadingRate:(baseRate>0?r2(baseRate*pct/100):0);
     switch(role){
       case 'baseRate':return lr()>0?r2(lr()/(pct/100)):null;
       case 'loadingRate':return baseRate>0?r2(baseRate*pct/100):null;
-      case 'hours':{const den=(baseRate||0)+lr(),base=net>0?net:gross;return (base>0&&den>0)?r2(base/den):null}
+      case 'hours':{const den=(baseRate||0)+lr(),base=amt('net');return (base>0&&den>0)?r2(base/den):null}
       case 'base':return (hours!=null&&baseRate>0)?r2(hours*baseRate):null;
       case 'loading':{const l=lr();return (hours!=null&&l>0)?r2(hours*l):null}
-      case 'tax':return gross>0?payg(gross,src.scale||'scale2'):null;
-      case 'super':return gross>0?r2(gross*spct/100):null;
+      case 'tax':{const b=amt('gross');return b>0?payg(b,src.scale||'scale2'):null}
+      case 'super':{const b=amt('gross');return b>0?r2(b*spct/100):null}
       case 'other':return other;
       case 'net':return (gross!=null&&tax!=null)?r2(gross-tax-other):null;
       case 'gross':return (net!=null&&tax!=null)?r2(net+tax+other):null;

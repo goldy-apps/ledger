@@ -75,7 +75,7 @@ const parseReconciliation=function parseReconciliation(text) {
   const autoVal=cur=>{if(!role)return null;try{const t=autoTable(side,list,records,docs,m,cur,true),x=t[role];return x?x.v:null}catch(e){return null}};
   const dir=tr('记账数据','Ledger');
   const d=dialog(tr('编辑对账明细','Edit reconciliation item'),' <p class="muted">'+esc(rowName(r)+' · '+(side==='left'?tr('记账数据','Ledger'):tr('账单数据','Statement')))+'</p><label>'+tr('条目名称','Item name')+'</label><input id="rcEditName" maxlength="80" value="'+esc(rowName(r))+'"><label>'+tr('币种','Currency')+'</label><select id="rcEditCurrency">'+currencies.map(c=>'<option value="'+esc(c)+'" '+(c===selected?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select><label>'+tr('数值','Value')+'</label><input id="rcEditValue" type="'+(kind==='date'?'date':'number')+'" step="'+(kind==='hours'?'any':'0.01')+'"><div data-rc-calc></div><p class="muted" data-rc-auto></p><p data-rc-error role="status"></p><div class="rc-saverow"><button type="button" data-cell-reset>'+tr('恢复自动计算','Restore automatic value')+'</button><button type="button" class="primary" data-cell-save>'+tr('确认修改','Save change')+'</button></div><p class="muted">'+tr('只修改当前对账单，不修改原始记账或凭证。','Changes this reconciliation only, not original entries or statements.')+'</p>');
-  const c=d.querySelector('#rcEditCurrency'),v=d.querySelector('#rcEditValue');
+  const c=d.querySelector('#rcEditCurrency'),v=d.querySelector('#rcEditValue');d.addEventListener('close',()=>{try{render()}catch(e){}});
   const refresh=()=>{
     const cur=c.value,x=current[cur],a=autoVal(cur);
     if(kind==='date')v.value=x==null||x===''?'':x;
