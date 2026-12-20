@@ -1,6 +1,6 @@
 /* 金耀记账本 · 对账公式栏
    仅负责：编辑对账明细里的「计算方式 / 公式模板 / 自定义公式 / 自动计算数值」
-   不读写存储，不改任何账目数据；算出的数值交给调用方填回原数值框。 */
+   不读写账目数据；算出的数值交给调用方填入原数值框，由原「确认修改」保存。 */
 (function(){
   const ATO={
     scale2:[[0,362,0,0],[362,538,0.1500,54.3462],[538,673,0.2500,108.2135],[673,721,0.1700,54.3473],[721,865,0.1790,60.8377],[865,1282,0.3227,185.1935],[1282,2596,0.3200,181.7319],[2596,3653,0.3900,363.4627],[3653,Infinity,0.4700,655.7704]],
@@ -13,30 +13,33 @@
     const row=t.find(r=>w>=r[0]&&w<r[1])||t[t.length-1];
     const a=row[2],b=row[3];
     if(!a)return 0;
-    const x=Math.floor(w)+0.99;
-    return Math.max(0,Math.round(a*x-b));
+    return Math.max(0,Math.round(a*(Math.floor(w)+0.99)-b));
   }
   const r2=n=>Math.round(n*100)/100;
-  function money(n){return Number.isFinite(n)?r2(n):null}
+  const money=n=>Number.isFinite(n)?r2(n):null;
+  const MEM='goldy-ledger-formula-params-v1';
+  const _mem=()=>{try{const m=JSON.parse(localStorage.getItem(MEM)||'{}');return m&&typeof m==='object'?m:{}}catch(e){return{}}};
+  const _remember=(k,v)=>{try{if(!Number.isFinite(v)||v<=0)return;const m=_mem();if(m[k]===v)return;m[k]=v;localStorage.setItem(MEM,JSON.stringify(m))}catch(e){}};
 
   // role: gross|net|hours|baseRate|base|loadingRate|loading|tax|super|other
   const T=(zh,en,lang)=>lang==='en'?en:zh;
-  const templates={
-    hours:[{id:'hours',name:['应收普通工资 ÷（基本时薪＋加成时薪）','Gross pay ÷ (base rate + loading rate)'],params:[['gross','应收普通工资','Gross pay'],['baseRate','基本时薪','Base rate'],['loadingRate','临时工加成时薪','Loading rate']],
-      calc:p=>(p.baseRate+p.loadingRate)>0?r2(p.gross/(p.baseRate+p.loadingRate)):null,unit:'hours'}],
-    base:[{id:'base',name:['工作时长 × 基本时薪','Hours × base rate'],params:[['hours','工作时长','Hours'],['baseRate','基本时薪','Base rate']],
-      calc:p=>money(p.hours*p.baseRate)}],
-    loadingRate:[{id:'loadingRate',name:['澳洲临时工加成（25%）','Australian casual loading (25%)'],params:[['baseRate','基本时薪','Base rate'],['pct','加成比例（%）','Loading (%)']],
-      calc:p=>money(p.baseRate*(Number(p.pct)||0)/100)}],
-    loading:[{id:'loading',name:['工作时长 × 临时工加成时薪','Hours × loading rate'],params:[['hours','工作时长','Hours'],['loadingRate','临时工加成时薪','Loading rate']],
-      calc:p=>money(p.hours*p.loadingRate)}],
-    tax:[{id:'tax',name:['ATO 预扣所得税 · 每周 · 申报免税额度','ATO PAYG · weekly · tax-free threshold claimed'],params:[['gross','每周应税工资','Weekly taxable wage'],['scale','税务身份','Tax scale']],
-      calc:p=>{const n=payg(p.gross,'scale2');return n}}],
-    super:[{id:'super',name:['应收金额 × 养老金 12%','Gross × super 12%'],params:[['gross','应收金额','Gross'],['pct','养老金比例（%）','Super (%)']],
-      calc:p=>money(p.gross*(Number(p.pct)||0)/100)}],
-    net:[{id:'net',name:['应收金额 − 预扣所得税 − 其他扣款','Gross − PAYG − other deductions'],params:[['gross','应收金额','Gross'],['tax','预扣所得税','PAYG'],['other','其他扣款','Other deductions']],
-      calc:p=>money(p.gross-p.tax-(p.other||0))}]
-  };
+  const P={};
+  P.hours={id:'hours',name:['应收普通工资 ÷（基本时薪＋加成时薪）','Gross pay ÷ (base rate + loading rate)'],params:[['gross','应收普通工资','Gross pay'],['baseRate','基本时薪','Base rate']],extra:['pct','加成比例（%）','Loading (%)',25],
+    calc:p=>{const lr=p.loadingRate>0?p.loadingRate:p.baseRate*p.pct/100;return (p.baseRate+lr)>0?r2(p.gross/(p.baseRate+lr)):null}};
+  P.base={id:'base',name:['工作时长 × 基本时薪','Hours × base rate'],params:[['hours','工作时长','Hours'],['baseRate','基本时薪','Base rate']],
+    calc:p=>money(p.hours*p.baseRate)};
+  P.loadingRate={id:'loadingRate',name:['澳洲临时工加成（25%）','Australian casual loading (25%)'],params:[['baseRate','基本时薪','Base rate']],extra:['pct','加成比例（%）','Loading (%)',25],
+    calc:p=>money(p.baseRate*p.pct/100)};
+  P.loading={id:'loading',name:['工作时长 × 临时工加成时薪','Hours × loading rate'],params:[['hours','工作时长','Hours'],['baseRate','基本时薪','Base rate']],extra:['pct','加成比例（%）','Loading (%)',25],
+    calc:p=>money(p.hours*(p.loadingRate>0?p.loadingRate:p.baseRate*p.pct/100))};
+  P.tax={id:'tax',name:['ATO 预扣所得税 · 每周 · 申报免税额度','ATO PAYG · weekly · tax-free threshold claimed'],params:[['gross','每周应税工资','Weekly taxable wage'],['scale','税务身份','Tax scale']],
+    calc:p=>payg(p.gross,'scale2')};
+  P.super={id:'super',name:['应收金额 × 养老金 12%','Gross × super 12%'],params:[['gross','应收金额','Gross']],extra:['pct','养老金比例（%）','Super (%)',12],
+    calc:p=>money(p.gross*p.pct/100)};
+  P.net={id:'net',name:['应收金额 − 预扣所得税 − 其他扣款','Gross − PAYG − other deductions'],params:[['gross','应收金额','Gross'],['tax','预扣所得税','PAYG'],['other','其他扣款','Other deductions']],
+    calc:p=>money(p.gross-p.tax-(p.other||0))};
+  const templates={hours:[P.hours],base:[P.base],loadingRate:[P.loadingRate],loading:[P.loading],tax:[P.tax],super:[P.super],net:[P.net]};
+
   function roleOf(label,en){
     const zh=label||'',e=(en||'').toLowerCase();
     const z=(...w)=>w.some(k=>zh.includes(k)), w=(...k)=>k.some(x=>e.includes(x));
@@ -56,21 +59,23 @@
   const SAFE=/^[0-9+\-*/().\s]*$/;
   function evalExpr(expr,vars){
     if(!expr||!expr.trim())return null;
-    const names=new Set(vars?Object.keys(vars):[]);
     const used=(expr.match(VAR)||[]);
-    if(used.some(n=>!names.has(n)))return null;
-    const filled=expr.replace(VAR,n=>String(Number(vars[n].value)||0));
+    if(used.some(n=>!(n in vars)))return null;
+    const filled=expr.replace(VAR,n=>String(Number(vars[n])||0));
     if(!SAFE.test(filled))return null;
     try{const r=Function('"use strict";return ('+filled+')')();return Number.isFinite(r)?r:null}catch(e){return null}
   }
+  const SYM={AUD:'A$',CNY:'¥',USD:'US$',EUR:'€',GBP:'£',NZD:'NZ$',HKD:'HK$',JPY:'¥',SGD:'S$',CAD:'C$'};
+
   function mount(box,opt){
     const lang=opt.lang==='en'?'en':'zh';
-    const role=opt.role,kinds=opt.kind;
+    const role=opt.role;
     const list=templates[role]||[];
-    const usd=v=>kinds==='hours'?Number(v):Number(v);
+    const known=opt.values||{};
+    const mem=_mem();
     let mode='manual',tpl=list[0]||null;
     const wrap=document.createElement('div');wrap.className='rc-fcalc';
-    const modeDefs=[['manual','手动输入','Manual']].concat(list.length?[['tpl','公式模板','Template']]:[],[]).concat([['custom','自定义公式','Custom']]);
+    const modeDefs=[['manual','手动输入','Manual']].concat(list.length?[['tpl','公式模板','Template']]:[]).concat([['custom','自定义公式','Custom']]);
     const modeBar='<div class="rc-fmodes" role="group">'+modeDefs.map(([k,zh,en])=>'<button type="button" data-fmode="'+k+'">'+T(zh,en,lang)+'</button>').join('')+'</div>';
     const tplBox='<div class="rc-ftpl" hidden>'+
       '<label>'+T('选择公式模板','Formula template',lang)+'</label>'+
@@ -86,42 +91,61 @@
       '</div>';
     wrap.innerHTML='<label class="rc-flabel">'+T('计算方式','Calculation',lang)+'</label>'+modeBar+(list.length?tplBox:'')+cusBox;
     box.appendChild(wrap);
-    const vEl=opt.input, money=opt.kind!=='hours'&&opt.kind!=='date';
+    const vEl=opt.input, isMoney=opt.kind!=='hours'&&opt.kind!=='date';
     const fmt=v=>{
-      if(v===null||v===undefined||v==='')return '—';
-      if(opt.kind==='hours')return Number(v).toFixed(1).replace(/\.0$/,'')+T('小时',' h',lang);
-      const n=Number(v);
-      const SYM={AUD:'A$',CNY:'¥',USD:'US$',EUR:'€',GBP:'£',NZD:'NZ$',HKD:'HK$',JPY:'¥',SGD:'S$',CAD:'C$'};
+      if(v===null||v===undefined||v===''||!Number.isFinite(Number(v)))return '—';
+      if(opt.kind==='hours')return String(Math.round(Number(v)*1000)/1000)+T('小时',' h',lang);
       const sym=SYM[opt.currency]||(opt.currency?opt.currency+' ':'');
-      return sym+n.toLocaleString(lang==='en'?'en-AU':'zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+      return sym+Number(v).toLocaleString(lang==='en'?'en-AU':'zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
     };
     const setOut=v=>{
-      const t=wrap.querySelector('[data-fval]');if(t)t.textContent=fmt(v);
-      const t2=wrap.querySelector('[data-fval2]');if(t2)t2.textContent=fmt(v);
-      if(v===null||v===''||!Number.isFinite(Number(v)))return;
-      vEl.value=money?Number(v).toFixed(2):String(v);
+      const ok=v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
+      wrap.querySelectorAll('[data-fval],[data-fval2]').forEach(t=>t.textContent=fmt(ok?v:null));
+      if(!ok)return;
+      vEl.value=isMoney?Number(v).toFixed(2):String(Math.round(Number(v)*1000)/1000);
       vEl.dispatchEvent(new Event('input',{bubbles:true}));
+    };
+    // 预填：① 账本/账单里已有的数（两侧都找） ② 上次输入过的数 ③ 由已有数推导 ④ 都没有就留空提示，绝不填 0
+    const pctDefault=id=>id==='super'?12:25;
+    const seed=(id,k,memo)=>{
+      if(k==='pct'){const p=known[id+'.pct'];if(Number.isFinite(p))return p;const mv=memo[id+'.pct'];return Number.isFinite(mv)?mv:pctDefault(id)}
+      if(k==='scale')return memo[id+'.scale']||'scale2';
+      let v=known[k];
+      if(Number.isFinite(v)&&v>0)return v;
+      if(k==='baseRate'&&Number.isFinite(known.loadingRate)&&known.loadingRate>0)return r2(known.loadingRate/((known['pct']??pctDefault(id))/100));
+      if(k==='loadingRate'&&Number.isFinite(known.baseRate)&&known.baseRate>0)return r2(known.baseRate*((known['pct']??pctDefault(id))/100));
+      if(k==='other')return 0;
+      const mv=memo[id+'.'+k];
+      if(Number.isFinite(mv))return mv;
+      return null;
     };
     const params=()=>{
       if(!tpl)return {};
       const out={};
-      for(const [k,zh] of tpl.params){
+      for(const [k] of tpl.params){
         const el=wrap.querySelector('[data-fp="'+k+'"]');
-        out[k]=el?(k==='scale'?el.value:Number(el.value)||0):Number(opt.values[k]||0);
+        if(!el){out[k]=0;continue}
+        if(k==='scale'){out[k]=el.value}
+        else{const n=Number(el.value);out[k]=el.value!==''&&Number.isFinite(n)?n:0}
       }
+      if(tpl.extra){const k=tpl.extra[0];const el=wrap.querySelector('[data-fp="'+k+'"]');const n=el&&el.value!==''?Number(el.value):pctDefault(tpl.id);out[k]=Number.isFinite(n)&&n>0?n:pctDefault(tpl.id)}
       return out;
     };
     const drawParams=()=>{
       if(!tpl)return;
       const host=wrap.querySelector('[data-fparams]');
-      host.innerHTML=tpl.params.map(([k,zh,en])=>{
+      const cols=[...tpl.params].concat(tpl.extra?[tpl.extra]:[]);
+      host.innerHTML=cols.map(([k,zh,en])=>{
         if(k==='scale')return '<label class="rc-fp"><span>'+T(zh,en,lang)+'</span><select data-fp="'+k+'"><option value="scale2">'+T('申报免税额度','Threshold claimed',lang)+'</option><option value="scale1">'+T('不申报免税额度','No threshold',lang)+'</option></select></label>';
-        const v=opt.values[k];
-        const val=k==='pct'?(k==='pct'&&v!==undefined?v:(role==='loadingRate'?25:12)):(v===undefined||v===null?'':v);
-        return '<label class="rc-fp"><span>'+T(zh,en,lang)+'</span><input type="number" step="0.01" data-fp="'+k+'" value="'+val+'"></label>';
+        const v=seed(tpl.id,k,mem);
+        return '<label class="rc-fp"><span>'+T(zh,en,lang)+'</span><input type="number" inputmode="decimal" step="0.01" data-fp="'+k+'" value="'+(v===null?'':v)+'" placeholder="'+T('未记录，请输入','Not recorded, enter',lang)+'"></label>';
       }).join('');
-      wrap.querySelector('[data-fform]').textContent=tpl.name[0];
-      host.querySelectorAll('input,select').forEach(el=>{el.oninput=el.onchange=()=>{setOut(tpl.calc(params()))}});
+      wrap.querySelector('[data-fform]').textContent=tpl.name[lang==='en'?1:0];
+      host.querySelectorAll('input,select').forEach(el=>{
+        const k=el.dataset.fp;
+        const on=()=>{if(k==='scale')_remember(tpl.id+'.'+k,el.value);else _remember(tpl.id+'.'+k,Number(el.value));setOut(tpl.calc(params()))};
+        el.oninput=on;el.onchange=on;
+      });
     };
     const pickMode=m=>{
       mode=m;
@@ -131,13 +155,13 @@
       if(cb)cb.hidden=m!=='custom';
       vEl.readOnly=false;
       if(m==='tpl'&&tpl){drawParams();setOut(tpl.calc(params()))}
-      else if(m==='custom'){const r=evalExpr(wrap.querySelector('[data-fexpr]').value||'',opt.values);setOut(r)}
+      else if(m==='custom'){const r=evalExpr(wrap.querySelector('[data-fexpr]').value||'',opt.values||{});setOut(r)}
     };
     wrap.querySelectorAll('[data-fmode]').forEach(b=>b.onclick=()=>pickMode(b.dataset.fmode));
     const sel=wrap.querySelector('[data-ftpl]');
     if(sel)sel.onchange=()=>{tpl=list[Number(sel.value)]||null;drawParams();setOut(tpl?tpl.calc(params()):null)};
     const expr=wrap.querySelector('[data-fexpr]');
-    if(expr)expr.oninput=()=>setOut(evalExpr(expr.value,opt.values));
+    if(expr)expr.oninput=()=>setOut(evalExpr(expr.value,opt.values||{}));
     pickMode('manual');
     return {mode:()=>mode};
   }
