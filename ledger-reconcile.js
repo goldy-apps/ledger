@@ -46,22 +46,49 @@ const parseReconciliation=function parseReconciliation(text) {
  function editKey(){return resumeId?'archive:'+resumeId:JSON.stringify([from,to,folder,mode==='hour'?clock.slice(0,2):'all'])}
  function edits(m){return m.overrides[editKey()]|| (resumeId?m.archives.find(a=>a.id===resumeId)?.overrides:null)||{}}
  function effective(r,side,records,docs,m){const raw=side==='left'?leftRaw(r,records):aggregateDocs(docs,r.key),manual=edits(m)[r.key]?.[side]||{};return {...raw,...manual}}
- function detailText(r,side,records,docs,m){return summaryText(effective(r,side,records,docs,m),sideKind(r,side))}
+ function detailText(r,side,records,docs,m){const F=window.GLFormula,k=sideKind(r,side);if(F&&k!=='date'){const role=F.roleOf(rowName(r),r.en);if(role){const cur=state.settings.currency,t=autoTable(side,fieldList(m,docs,records),records,docs,m,cur);if(t[role])return esc(fmt(t[role].v,k,cur))}}return summaryText(effective(r,side,records,docs,m),k)}
+ function autoTable(side,fields,records,docs,m,cur,ignoreManual){
+  const F=window.GLFormula;if(!F)return {};const man=ignoreManual?{}:edits(m),byRole={};
+  for(const f of fields){const role=F.roleOf(rowName(f),f.en);if(role&&!byRole[role])byRole[role]=f}
+  const isH=k=>{const f=byRole[k];return !!f&&sideKind(f,side)==='hours'};
+  const V={};
+  const get=k=>{const x=V[k];if(!x)return null;return isH(k)?x.v:x.v/100};
+  const set=(k,v,src)=>{if(v==null||!Number.isFinite(Number(v)))return;V[k]={v:Number(v),src}};
+  for(const role in byRole){const f=byRole[role],e=man[f.key]?.[side]||{};if(e[cur]!=null&&e[cur]!==''){set(role,e[cur],'manual');continue}if(role==='hours'&&side==='left')continue;const raw=side==='left'?leftRaw(f,records):aggregateDocs(docs,f.key);const rv=raw[cur];if(rv!=null)set(role,rv,'record')}
+  const inp={};for(const k of ['gross','net','hours','baseRate','loadingRate','tax','other'])inp[k]=get(k);
+  const slip=k=>{if(side!=='left'||!byRole[k])return null;const rv=aggregateDocs(docs,byRole[k].key)[cur];return rv!=null?rv:null};
+  const fill=k=>{ if(V[k]||!byRole[k])return; const d=F.auto(k,inp); if(d!=null&&Number.isFinite(d)){set(k,isH(k)?d:Math.round(d*100),'auto');inp[k]=get(k);return} if(k==='hours'&&side==='left'&&byRole.hours){const rv=leftRaw(byRole.hours,records)[cur];if(rv!=null){set('hours',rv,'record');inp.hours=rv;return}} const pv=slip(k); if(pv!=null){V[k]={v:pv,src:'statement'};inp[k]=isH(k)?pv:pv/100} };
+  for(const k of ['baseRate','loadingRate','hours','base','loading','tax','super','other','net','gross'])fill(k);
+  return V;
+ }
+
  function hasEdit(r,side,m){return Object.keys(edits(m)[r.key]?.[side]||{}).length>0}
  function detailCell(r,side,records,docs,m){const id=JSON.stringify([r.key,side]);return '<div><small>'+esc(rowName(r))+'</small><div class="rc-cellhead"><b>'+detailText(r,side,records,docs,m)+'</b><button type="button" data-rc="edit-cell" data-v="'+esc(id)+'" aria-label="'+esc(tr('编辑','Edit')+' '+rowName(r))+'">'+glPencil()+'</button></div>'+(hasEdit(r,side,m)?'<small class="rc-manual">'+tr('手动修正','Manual override')+'</small>':'')+'</div>'}
- function totalFor(key,side,fields,records,docs,m){return effective(fields.find(r=>r.key===key)||standard.find(r=>r.key===key),side,records,docs,m)}
+ function totalFor(key,side,fields,records,docs,m){const r=fields.find(r=>r.key===key)||standard.find(r=>r.key===key),e=effective(r,side,records,docs,m);if(Object.keys(e).length)return e;const F=window.GLFormula;if(F&&sideKind(r,side)!=='date'){const role=F.roleOf(rowName(r),r.en);if(role){const cur=state.settings.currency,t=autoTable(side,fields,records,docs,m,cur);if(t[role])return {[cur]:t[role].v}}}return e}
  function editCell(value){
   const [key,side]=JSON.parse(value);if(!['left','right'].includes(side))return;
-  const m=load(),info=meta(),records=liveRecords(info),docs=activeDocs(m),r=fieldList(m,docs,records).find(x=>x.key===key);if(!r)return;
-  const owner=KEY,expected=localStorage.getItem(storage()),context=editKey(),kind=sideKind(r,side),raw=side==='left'?leftRaw(r,records):aggregateDocs(docs,key),current=effective(r,side,records,docs,m),manual=edits(m)[key]?.[side]||{};
+  const m=load(),info=meta(),records=liveRecords(info),docs=activeDocs(m),list=fieldList(m,docs,records),r=list.find(x=>x.key===key);if(!r)return;
+  const owner=KEY,expected=localStorage.getItem(storage()),context=editKey(),kind=sideKind(r,side),raw=side==='left'?leftRaw(r,records):aggregateDocs(docs,key),current=effective(r,side,records,docs,m);
   const currencies=[...new Set([...Object.keys(current),...records.map(x=>x.currency),...docs.map(x=>x.currency),state.settings.currency])].filter(c=>ledgerCurrencies.some(([v])=>v===c));
   const selected=Object.keys(current)[0]||state.settings.currency;
-  const d=dialog(tr('编辑对账明细','Edit reconciliation item'),' <p class="muted">'+esc(rowName(r)+' · '+(side==='left'?tr('记账数据','Ledger'):tr('账单数据','Statement')))+'</p><label>'+tr('条目名称','Item name')+'</label><input id="rcEditName" maxlength="80" value="'+esc(rowName(r))+'"><label>'+tr('币种','Currency')+'</label><select id="rcEditCurrency">'+currencies.map(c=>'<option value="'+esc(c)+'" '+(c===selected?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select><label>'+tr('数值','Value')+'</label><input id="rcEditValue" type="'+(kind==='date'?'date':'number')+'" step="'+(kind==='hours'?'any':'0.01')+'"><div data-rc-calc></div><p class="muted" data-rc-auto></p><p data-rc-error role="status"></p><div class="rc-saverow"><button type="button" class="primary" data-cell-save>'+tr('确认修改','Save change')+'</button><button type="button" data-cell-reset>'+tr('恢复自动计算','Restore automatic value')+'</button></div><p class="muted">'+tr('只修改当前对账单，不修改原始记账或凭证。','Changes this reconciliation only, not original entries or statements.')+'</p>');
-  const c=d.querySelector('#rcEditCurrency'),v=d.querySelector('#rcEditValue');const refresh=()=>{const x=current[c.value];v.value=x==null||x===''?'':kind==='date'||kind==='hours'?x:x/100;d.querySelector('[data-rc-auto]').textContent=tr('自动数据：','Automatic: ')+fmt(raw[c.value],kind,c.value)};c.onchange=refresh;refresh();
-   const calcHost=d.querySelector('[data-rc-calc]');
-   if(calcHost&&window.GLFormula&&kind!=='date'){try{const list=fieldList(m,docs,records),vals={},cur=c.value,other=side==='left'?'right':'left';for(const sd of [side,other])for(const f of list){const rl=window.GLFormula.roleOf(rowName(f),f.en);if(!rl||vals[rl]!==undefined)continue;const t=totalFor(f.key,sd,list,records,docs,m)||{},raw2=t[cur];if(raw2==null)continue;vals[rl]=sideKind(f,sd)==='hours'?raw2:raw2/100}const role=window.GLFormula.roleOf(rowName(r),r.en);if(role)window.GLFormula.mount(calcHost,{role,values:vals,lang:state.settings.lang,kind,currency:cur,input:v})}catch(e){}}
+  const role=window.GLFormula&&kind!=='date'?window.GLFormula.roleOf(rowName(r),r.en):null;
+  const autoVal=cur=>{if(!role)return null;try{const t=autoTable(side,list,records,docs,m,cur,true),x=t[role];return x?x.v:null}catch(e){return null}};
+  const dir=tr('记账数据','Ledger');
+  const d=dialog(tr('编辑对账明细','Edit reconciliation item'),' <p class="muted">'+esc(rowName(r)+' · '+(side==='left'?tr('记账数据','Ledger'):tr('账单数据','Statement')))+'</p><label>'+tr('条目名称','Item name')+'</label><input id="rcEditName" maxlength="80" value="'+esc(rowName(r))+'"><label>'+tr('币种','Currency')+'</label><select id="rcEditCurrency">'+currencies.map(c=>'<option value="'+esc(c)+'" '+(c===selected?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select><label>'+tr('数值','Value')+'</label><input id="rcEditValue" type="'+(kind==='date'?'date':'number')+'" step="'+(kind==='hours'?'any':'0.01')+'"><div data-rc-calc></div><p class="muted" data-rc-auto></p><p data-rc-error role="status"></p><div class="rc-saverow"><button type="button" data-cell-reset>'+tr('恢复自动计算','Restore automatic value')+'</button><button type="button" class="primary" data-cell-save>'+tr('确认修改','Save change')+'</button></div><p class="muted">'+tr('只修改当前对账单，不修改原始记账或凭证。','Changes this reconciliation only, not original entries or statements.')+'</p>');
+  const c=d.querySelector('#rcEditCurrency'),v=d.querySelector('#rcEditValue');
+  const refresh=()=>{
+    const cur=c.value,x=current[cur],a=autoVal(cur);
+    if(kind==='date')v.value=x==null||x===''?'':x;
+    else if(kind==='hours')v.value=x!=null&&x!==''?x:(a!=null?a:'');
+    else v.value=x!=null&&x!==''?x/100:(a!=null?a/100:'');
+    d.querySelector('[data-rc-auto]').textContent=tr('自动数据：','Automatic: ')+(a!=null?fmt(a,kind,cur):fmt(raw[cur],kind,cur));
+  };
+  c.onchange=refresh;refresh();
+  const calcHost=d.querySelector('[data-rc-calc]');
+  if(calcHost&&window.GLFormula&&kind!=='date'&&role){try{const cur=c.value,t=autoTable(side,list,records,docs,m,cur),vals={};for(const k in t)vals[k]=k==='hours'?t[k].v:t[k].v/100;
+    window.GLFormula.mount(calcHost,{role,values:vals,lang:state.settings.lang,kind,currency:cur,input:v,defaultTemplate:!!(t[role]&&t[role].src==='auto')})}catch(e){}}
   function save(reset){try{if(context!==editKey()||KEY!==owner)throw Error('Context changed');const text=v.value.trim();let n=null;if(!reset&&text!==''){n=kind==='date'?text:kind==='hours'?Number(text):Math.round(Number(text)*100);if(kind==='date'?!iso(n):kind==='hours'?!Number.isFinite(n)||n<0:!Number.isSafeInteger(n))return status(d,tr('请输入有效数值','Enter a valid value'))}
-   const label=d.querySelector('#rcEditName').value.trim();if(!reset&&!label)return status(d,tr('请输入名称','Enter a name'));if(!reset&&fieldList(m,docs,records).some(f=>f.key!==key&&rowName(f).trim().toLowerCase()===label.toLowerCase()))return status(d,tr('同名条目已存在，请核对','Matching name already exists; review it'));persist(x=>{if(!reset&&label!==rowName(r)){const fields=x.fields[folder]||[];x.fields[folder]=[...fields.filter(f=>f.key!==key),{...r,label,en:label}]}const set=clone(edits(x)),item=set[key]||{},values={...(item[side]||{})};if(reset)delete values[c.value];else values[c.value]=n;item[side]=values;set[key]=item;x.overrides[context]=set},owner,reset?localStorage.getItem(storage()):expected);if(reset)notice=tr('已恢复自动数据：','Restored automatic: ')+rowName(r)+' '+fmt(raw[c.value],kind,c.value);d.close();render()
+   const label=d.querySelector('#rcEditName').value.trim();if(!reset&&!label)return status(d,tr('请输入名称','Enter a name'));if(!reset&&fieldList(m,docs,records).some(f=>f.key!==key&&rowName(f).trim().toLowerCase()===label.toLowerCase()))return status(d,tr('同名条目已存在，请核对','Matching name already exists; review it'));persist(x=>{if(!reset&&label!==rowName(r)){const fields=x.fields[folder]||[];x.fields[folder]=[...fields.filter(f=>f.key!==key),{...r,label,en:label}]}const set=clone(edits(x)),item=set[key]||{},values={...(item[side]||{})};if(reset)delete values[c.value];else values[c.value]=n;item[side]=values;set[key]=item;x.overrides[context]=set},owner,reset?localStorage.getItem(storage()):expected);if(reset){const a=autoVal(c.value);notice=tr('已恢复自动数据：','Restored automatic: ')+rowName(r)+' '+fmt(a!=null?a:raw[c.value],kind,c.value)}d.close();render()
   }catch{status(d,tr('保存失败，原数据保留。','Save failed; original data retained.'))}}
   d.querySelector('[data-cell-save]').onclick=()=>save(false);d.querySelector('[data-cell-reset]').onclick=()=>save(true);
  }

@@ -162,8 +162,29 @@
     if(sel)sel.onchange=()=>{tpl=list[Number(sel.value)]||null;drawParams();setOut(tpl?tpl.calc(params()):null)};
     const expr=wrap.querySelector('[data-fexpr]');
     if(expr)expr.oninput=()=>setOut(evalExpr(expr.value,opt.values||{}));
-    pickMode('manual');
+    pickMode(opt.defaultTemplate&&list.length?'tpl':'manual');
     return {mode:()=>mode};
   }
-  window.GLFormula={mount,roleOf,payg};
+  // 自动公式：按栏目角色和已知输入直接算一个数（金额：元；工作时长：小时）；缺关键输入返回 null
+  function auto(role,inp){
+    const src=inp||{};
+    const n=k=>Number.isFinite(src[k])?src[k]:null;
+    const gross=n('gross'),net=n('net'),hours=n('hours'),baseRate=n('baseRate'),loadingRate=n('loadingRate'),tax=n('tax'),other=n('other')??0;
+    const pct=Number.isFinite(src.pct)&&src.pct>0?src.pct:25,spct=Number.isFinite(src.superPct)&&src.superPct>0?src.superPct:12;
+    const lr=()=>loadingRate>0?loadingRate:(baseRate>0?r2(baseRate*pct/100):0);
+    switch(role){
+      case 'baseRate':return lr()>0?r2(lr()/(pct/100)):null;
+      case 'loadingRate':return baseRate>0?r2(baseRate*pct/100):null;
+      case 'hours':{const den=(baseRate||0)+lr();return (gross>0&&den>0)?r2(gross/den):null}
+      case 'base':return (hours!=null&&baseRate>0)?r2(hours*baseRate):null;
+      case 'loading':{const l=lr();return (hours!=null&&l>0)?r2(hours*l):null}
+      case 'tax':return gross>0?payg(gross,src.scale||'scale2'):null;
+      case 'super':return gross>0?r2(gross*spct/100):null;
+      case 'other':return other;
+      case 'net':return (gross!=null&&tax!=null)?r2(gross-tax-other):null;
+      case 'gross':return (net!=null&&tax!=null)?r2(net+tax+other):null;
+    }
+    return null;
+  }
+  window.GLFormula={mount,roleOf,payg,auto};
 })();
