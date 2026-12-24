@@ -1,3 +1,7 @@
+# 20261225-0805 AI 记账本名称、品牌图和表头专项候选
+
+版本 20261225-0805（候选，未上线）。正式更名为「金耀AI记账本 / Goldy AI Ledger」；desktop zh 同名，English short name Goldy Ledger 沿用。使用用户原版新 G 算盘天使品牌图，保留原 JPEG 字节，等比例四尺寸 PNG，头图、桌面图和官网图同步。Ledger /ledger/、app ID、所有账目数据键/身份、备份文件名及账号逻辑保持。公共头部沿用 English 实际 WWW 地球 SVG 按钮、布局、官网原站跳转；仅 ledger 明确 opt-in。共享 registry 仅 ledger 名称；官网根站仅 ledger 目录、描述和版本；官方 goldyai.top 为根站生成镜像，不直接写镜像生成文件。
+
 # 20261220-1555 金额性质与对账校准候选
 
 - 基准 main d19b9249d92e32aee473bffbd4b23b4c59886260。只修改 Ledger。首页同行五个单选金额类型；保留金额、55%公式和原控件；记录可选 amountType、CSV 保留分类。旧账目不自动分类或迁移。
